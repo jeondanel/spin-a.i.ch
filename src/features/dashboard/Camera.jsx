@@ -5,6 +5,7 @@ import { Photo } from '../photos/Gallery'
 
 export default function Camera({ batch, onOpen }) {
   const recent = batch.photos[0]
+  const analyzed = batch.photos.find((photo) => photo.analysis)
 
   return (
     <section>
@@ -23,16 +24,22 @@ export default function Camera({ batch, onOpen }) {
         </article>
         <article className="card crop-card analysis">
           <h3>Crop Growth Analysis</h3>
-          {recent?.analysis ? (
+          {analyzed ? (
             <>
+              <img className="analysis-photo" src={analyzed.image} alt="Spinach capture used for this crop assessment" />
               <div className="analysis-title">
                 <span className="icon-tile green"><Icon name="spark" /></span>
-                <strong>{recent.stage || 'Crop assessment'}</strong>
-                {recent.health && <Badge>{recent.health}</Badge>}
+                <strong>{analyzed.stage || 'Crop assessment'}</strong>
+                {analyzed.health && <Badge>{analyzed.health}</Badge>}
               </div>
-              <p>{recent.analysis}</p>
+              <p>{analyzed.analysis}</p>
             </>
-          ) : <Empty icon="spark">No crop analysis yet.</Empty>}
+          ) : (
+            <figure className="analysis-example">
+              <img className="analysis-photo" src="/spinach-camera.jpg" alt="Example photo of spinach growing in hydroponic channels" />
+              <figcaption><Badge tone="neutral">Example photo</Badge> No crop analysis yet.</figcaption>
+            </figure>
+          )}
         </article>
       </div>
     </section>
