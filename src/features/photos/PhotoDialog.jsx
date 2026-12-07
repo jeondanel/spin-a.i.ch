@@ -4,12 +4,12 @@ import { dateTime } from '../../lib/formatDate'
 
 export default function PhotoDialog({ photo, onClose }) {
   return (
-    <Dialog title="Camera Capture" onClose={onClose}>
+    <Dialog title={photo.sample ? 'Sample spinach photo' : 'Camera Capture'} onClose={onClose}>
       <img className="modal-photo" src={photo.image} alt={photo.stage ? 'Spinach camera capture · ' + photo.stage : 'Spinach camera capture'} />
-      <p>{dateTime(photo.date)}</p>
+      {!photo.sample && <p>{dateTime(photo.date)}</p>}
       <div className="inline">
-        <Badge>{photo.health}</Badge>
-        <Badge tone="neutral">{photo.stage}</Badge>
+        {photo.health && <Badge>{photo.health}</Badge>}
+        {photo.stage && <Badge tone="neutral">{photo.stage}</Badge>}
       </div>
     </Dialog>
   )

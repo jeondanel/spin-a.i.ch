@@ -2,11 +2,54 @@
 import { Badge, Empty } from '../../components/ui'
 import { dateTime } from '../../lib/formatDate'
 import { Photo } from '../photos/Gallery'
+import { latestReading, sensors } from './sensorData'
 
-export default function Camera({ batch, onOpen }) {
+export function CropAnalysis({ photos = [], previewReadings, standalone = false }) {
+  const analyzed = photos.find((photo) => photo.analysis)
+  const photo = analyzed ?? photos[0]
+
+  return (
+    <article className="card crop-card analysis">
+      <h3>Crop Growth Analysis</h3>
+      {photo ? (
+        <>
+          <img className="analysis-photo" src={photo.image} alt="Spinach capture from the current batch" />
+          {analyzed ? (
+            <>
+              <div className="analysis-title">
+                <span className="icon-tile green"><Icon name="spark" /></span>
+                <strong>{analyzed.stage || 'Crop assessment'}</strong>
+                {analyzed.health && <Badge>{analyzed.health}</Badge>}
+              </div>
+              <p>{analyzed.analysis}</p>
+            </>
+          ) : <p>Latest batch photo · Awaiting analysis</p>}
+        </>
+      ) : previewReadings?.length ? (
+        <div className={standalone ? 'analysis-preview analysis-preview-wide' : 'analysis-preview'}>
+          <figure className="analysis-image">
+            <img className="analysis-photo" src="/spinach-camera.jpg" alt="Young spinach growing in white hydroponic channels" />
+            <figcaption>Example spinach photo</figcaption>
+          </figure>
+          <div>
+            <Badge tone="neutral">Simulated sensor readings</Badge>
+            <dl className="analysis-readings">
+              {sensors.map(([, label, , unit, , id]) => (
+                <div key={id}>
+                  <dt>{label}</dt>
+                  <dd>{latestReading(previewReadings, id) ?? '—'} <span>{unit}</span></dd>
+                </div>
+              ))}
+            </dl>
+          </div>
+        </div>
+      ) : <Empty icon="spark">No batch photo available for analysis yet.</Empty>}
+    </article>
+  )
+}
+
+export default function Camera({ batch, onOpen, previewReadings }) {
   const recent = batch.photos[0]
-  const analyzed = batch.photos.find((photo) => photo.analysis)
-  const analysisPhoto = analyzed ?? recent
 
   return (
     <section>
@@ -23,24 +66,7 @@ export default function Camera({ batch, onOpen }) {
           <h3>Recent Picture</h3>
           {recent ? <Photo photo={recent} onOpen={onOpen} /> : <Empty>No camera capture yet.</Empty>}
         </article>
-        <article className="card crop-card analysis">
-          <h3>Crop Growth Analysis</h3>
-          {analysisPhoto ? (
-            <>
-              <img className="analysis-photo" src={analysisPhoto.image} alt="Spinach capture from the current batch" />
-              {analyzed ? (
-                <>
-                  <div className="analysis-title">
-                    <span className="icon-tile green"><Icon name="spark" /></span>
-                    <strong>{analyzed.stage || 'Crop assessment'}</strong>
-                    {analyzed.health && <Badge>{analyzed.health}</Badge>}
-                  </div>
-                  <p>{analyzed.analysis}</p>
-                </>
-              ) : <p>Latest batch photo · Awaiting analysis</p>}
-            </>
-          ) : <Empty icon="spark">No batch photo available for analysis yet.</Empty>}
-        </article>
+        <CropAnalysis photos={batch.photos} previewReadings={previewReadings} />
       </div>
     </section>
   )

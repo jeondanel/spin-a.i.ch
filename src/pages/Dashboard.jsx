@@ -2,7 +2,7 @@ import Icon from '../components/Icon'
 import { Badge, Button } from '../components/ui'
 import { dateLabel } from '../lib/formatDate'
 import { batchDay, batchName } from '../features/batches/batch'
-import Camera from '../features/dashboard/Camera'
+import Camera, { CropAnalysis } from '../features/dashboard/Camera'
 import Metric from '../features/dashboard/Metric'
 import OutdoorWeather from '../features/dashboard/OutdoorWeather'
 import Trends from '../features/dashboard/Trends'
@@ -69,7 +69,9 @@ export default function Dashboard({ batch, tab, setTab, installed, installApp, o
       </section>
       <OutdoorWeather {...weather} />
       <Trends key={batch?.id ?? 'pre-cooling'} tab={tab} setTab={setTab} readings={readings} sample={sample} />
-      {batch && <Camera batch={batch} onOpen={onOpenPhoto} />}
+      {batch
+        ? <Camera batch={batch} onOpen={onOpenPhoto} previewReadings={sample ? readings : undefined} />
+        : <CropAnalysis previewReadings={sample ? readings : undefined} standalone />}
       {!installed && (
         <button className="card install-banner" onClick={installApp}>
           <span className="icon-tile green"><Icon name="phone" /></span>

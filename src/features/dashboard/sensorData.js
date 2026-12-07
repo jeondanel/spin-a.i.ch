@@ -32,3 +32,18 @@ export function latestReading(readings = [], sensor) {
     return !latest || Date.parse(reading.date) >= Date.parse(latest.date) ? reading : latest
   }, null)?.values[sensor]
 }
+
+export function dailySensorReadings(readings = [], sensor, now = new Date()) {
+  return ['Today', 'Yesterday', 'Day before yesterday'].map((label, daysAgo) => {
+    const start = new Date(now)
+    start.setHours(0, 0, 0, 0)
+    start.setDate(start.getDate() - daysAgo)
+    const next = new Date(start)
+    next.setDate(next.getDate() + 1)
+    const value = latestReading(readings.filter((item) => {
+      const date = Date.parse(item.date)
+      return date >= start.getTime() && date < next.getTime()
+    }), sensor)
+    return { label, date: start.toISOString(), values: { [sensor]: value } }
+  })
+}
