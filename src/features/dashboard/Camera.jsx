@@ -1,26 +1,38 @@
 ﻿import Icon from '../../components/Icon'
-import { Empty } from '../../components/ui'
+import { Badge, Empty } from '../../components/ui'
 import { sampleCurrentPhotos } from '../../data/photoPreview'
 import { dateTime } from '../../lib/formatDate'
 import { Photo } from '../photos/Gallery'
 
-function CropAnalysis({ result }) {
-  const fields = [
+const sampleAssessment = {
+  health: 'Healthy foliage',
+  stage: 'Vegetative growth',
+  summary: 'The example spinach has evenly green leaves, new leaf growth, and no visible wilting.',
+}
+
+function assessmentFields(result) {
+  return [
     ['Health', result?.health],
     ['Growth stage', result?.stage],
     ['Overall assessment', result?.summary],
   ].filter(([, value]) => typeof value === 'string' && value.trim())
+}
+
+function CropAnalysis({ result }) {
+  const fields = assessmentFields(result)
+  const sample = fields.length === 0
 
   return (
     <article className="card crop-card analysis">
-      <h3>Crop Growth Analysis</h3>
-      {fields.length ? (
-        <dl className="crop-assessment">
-          {fields.map(([label, value]) => (
-            <div key={label}><dt>{label}</dt><dd>{value}</dd></div>
-          ))}
-        </dl>
-      ) : <Empty icon="spark">Waiting for an assessment from the crop model.</Empty>}
+      <div className="section-heading crop-assessment-heading">
+        <h3>Crop Growth Analysis</h3>
+        {sample && <Badge tone="neutral">Sample assessment</Badge>}
+      </div>
+      <dl className="crop-assessment">
+        {(sample ? assessmentFields(sampleAssessment) : fields).map(([label, value]) => (
+          <div key={label}><dt>{label}</dt><dd>{value}</dd></div>
+        ))}
+      </dl>
     </article>
   )
 }

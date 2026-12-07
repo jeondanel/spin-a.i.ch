@@ -29,7 +29,7 @@ export default function App() {
   const [preview] = useState(createMonitoringPreview)
   const { installed, requestInstall } = useInstallPrompt()
   const [recordToDelete, setRecordToDelete] = useState(null)
-  const [activePhoto, setActivePhoto] = useState(null)
+  const [photoViewer, setPhotoViewer] = useState(null)
   const [tab, setTab] = useState('All')
   const [filter, setFilter] = useState('All events')
   const [query, setQuery] = useState('')
@@ -71,7 +71,7 @@ export default function App() {
     if (!await lockSession()) return
     setPanel('')
     closeAction()
-    setActivePhoto(null)
+    setPhotoViewer(null)
     window.scrollTo(0, 0)
   }
 
@@ -96,6 +96,10 @@ export default function App() {
     setAction('delete')
   }
 
+  function openPhoto(photo, photos = [photo]) {
+    setPhotoViewer({ photos, initialIndex: Math.max(0, photos.indexOf(photo)) })
+  }
+
   return (
     <div className={dark ? 'app dark' : 'app'}>
       <Header {...{ signedIn, routes, navigate, alerts, panel, setPanel, read, setRead, lock, page }} />
@@ -108,14 +112,14 @@ export default function App() {
               sample={showingSample}
               installApp={() => requestInstall(() => setAction('install'))}
               onAction={setAction}
-              onOpenPhoto={setActivePhoto}
+              onOpenPhoto={openPhoto}
             />
           )}
           <div className="retained-view" hidden={Boolean(sensor) || page !== 'Photos'}>
-            <Photos {...{ batch, records }} onOpen={setActivePhoto} />
+            <Photos {...{ batch, records }} onOpen={openPhoto} />
           </div>
           {!sensor && page === 'Batches' && (
-            <Batches {...{ records, record, navigate }} activeBatch={batch} onOpen={setActivePhoto} onDelete={requestRecordDeletion} onClear={() => setAction('clear')} />
+            <Batches {...{ records, record, navigate }} activeBatch={batch} onOpen={openPhoto} onDelete={requestRecordDeletion} onClear={() => setAction('clear')} />
           )}
           {!sensor && page === 'Logs' && (
             <Logs {...{ filter, setFilter, query, setQuery }} events={[...events, ...preview.events]} />
@@ -126,7 +130,7 @@ export default function App() {
         <Icon name={dark ? 'sun' : 'moon'} size={22} />
       </button>
       {signedIn && (lockError || message) && <div className="toast card" role="status">{lockError || message}</div>}
-      {activePhoto && <PhotoDialog photo={activePhoto} onClose={() => setActivePhoto(null)} />}
+      {photoViewer && <PhotoDialog {...photoViewer} onClose={() => setPhotoViewer(null)} />}
       {action === 'install' ? (
         <Dialog title="Install SPIN-A.I.CH" onClose={closeAction}>
           <p>Use your browser’s Install app or Add to Home Screen option. In Safari on iOS, open Share and select Add to Home Screen.</p>

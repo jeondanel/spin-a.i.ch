@@ -15,5 +15,5 @@ export function Photo({ photo, onOpen }) {
 }
 
 export default function Gallery({ photos, onOpen }) {
-  return photos.length ? <div className="gallery">{photos.map((photo) => <Photo key={photo.id} photo={photo} onOpen={onOpen} />)}</div> : <Empty>No photos for this batch yet.</Empty>
+  return photos.length ? <div className="gallery">{photos.map((photo) => <Photo key={photo.id} photo={photo} onOpen={() => onOpen(photo, photos)} />)}</div> : <Empty>No photos for this batch yet.</Empty>
 }
