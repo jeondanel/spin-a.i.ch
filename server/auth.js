@@ -78,12 +78,23 @@ async function readPassword(req) {
 
 export function createAuthHandler(env, { local = false } = {}) {
   const password = env.DASHBOARD_PASSWORD || (local ? 'spin-demo' : '')
-  const secret = env.DASHBOARD_SESSION_SECRET || (local ? localSecret : null)
+  const secret = env.DASHBOARD_SESSION_SECRET?.trim() || (local ? localSecret : null)
   const secure = local ? '' : '; Secure'
   const cookieName = local ? 'spin_session' : '__Host-spin_session'
-  const url = env.SUPABASE_URL || env.VITE_SUPABASE_URL
-  const key = env.SUPABASE_SERVICE_ROLE_KEY
-  const limit = url && key ? databaseLimiter(url, key) : local ? localLimiter() : null
+  const url = env.SUPABASE_URL?.trim() || env.VITE_SUPABASE_URL?.trim()
+  const key = env.SUPABASE_SERVICE_ROLE_KEY?.trim() || env.SUPABASE_SECRET_KEY?.trim()
+  const setupIssues = []
+  if (!password.trim() || (!local && password.trim() === 'spin-demo')) setupIssues.push('DASHBOARD_PASSWORD needs a private value other than spin-demo.')
+  if (!secret || (!local && secret.length < 32)) setupIssues.push('DASHBOARD_SESSION_SECRET needs at least 32 characters.')
+  if (!local || (url && key)) {
+    if (!url || !URL.canParse(url) || (!local && new URL(url).protocol !== 'https:')) {
+      setupIssues.push('SUPABASE_URL needs the Supabase HTTPS project URL.')
+    }
+    if (!key || key.startsWith('sb_publishable_')) {
+      setupIssues.push('SUPABASE_SERVICE_ROLE_KEY or SUPABASE_SECRET_KEY needs a server-side Supabase key.')
+    }
+  }
+  const limit = setupIssues.length ? null : url && key ? databaseLimiter(url, key) : localLimiter()
   const sign = (payload) => createHmac('sha256', secret).update(payload).digest('base64url')
 
   function hasSession(req) {
@@ -105,8 +116,8 @@ export function createAuthHandler(env, { local = false } = {}) {
       res.setHeader('Set-Cookie', cookieName + '=' + value + '; Path=/; HttpOnly; SameSite=Strict; Max-Age=' + age + secure)
     }
 
-    if (!password || !secret || !limit || (!local && (secret.length < 32 || password === 'spin-demo'))) {
-      return send(503, { error: 'Dashboard sign-in is not configured on this server.' })
+    if (setupIssues.length) {
+      return send(503, { error: 'Dashboard sign-in is not configured on this server.', setupIssues })
     }
     if (req.method === 'GET') return send(200, { signedIn: hasSession(req) })
     if (req.method !== 'POST' && req.method !== 'DELETE') {

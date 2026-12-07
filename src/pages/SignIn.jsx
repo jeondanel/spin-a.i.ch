@@ -46,7 +46,8 @@ export default function SignIn({ locked, onLogin }) {
         setBlockedUntil(0)
         onLogin()
       } else {
-        setError(result.error || 'Unable to sign in.')
+        const details = Array.isArray(result.setupIssues) ? result.setupIssues.join(' ') : ''
+        setError([result.error || 'Unable to sign in.', details].filter(Boolean).join(' '))
       }
     } catch {
       setError('Cannot reach the sign-in service. Please try again.')

@@ -16,10 +16,12 @@ For local development, sign in with `spin-demo` or set `DASHBOARD_PASSWORD` in `
 ## Production sign-in and rate limits
 
 1. Run [supabase/login-rate-limit.sql](supabase/login-rate-limit.sql) in the project's Supabase SQL Editor.
-2. In Vercel's server environment, set `DASHBOARD_PASSWORD` to a private password, `DASHBOARD_SESSION_SECRET` to a random secret of at least 32 characters, and set `SUPABASE_URL` and `SUPABASE_SERVICE_ROLE_KEY`. Keep these settings server-side and redeploy.
+2. In Vercel's server environment, set `DASHBOARD_PASSWORD` to a private password, `DASHBOARD_SESSION_SECRET` to a random secret of at least 32 characters, and set `SUPABASE_URL` and `SUPABASE_SERVICE_ROLE_KEY` (or `SUPABASE_SECRET_KEY` for a newer secret key). Keep these settings server-side and redeploy.
 3. To rate-limit requests at the edge as well, configure project Firewall rate limits for `POST /api/auth` and `/api/weather` as appropriate for the traffic.
 
 Three incorrect password attempts from the same client IP within five minutes start a five-minute cooldown. Supabase enforces the limit across production instances and concurrent requests. Local development uses an in-memory limiter unless the Supabase server settings are supplied. The application does not replace Vercel's network-level DDoS mitigation.
+
+If sign-in reports a setup error, open `/api/auth` on the deployed site to see which settings need attention. The response lists setting names and validation messages without returning their values.
 
 ## Test phone notifications
 
