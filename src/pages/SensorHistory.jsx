@@ -1,14 +1,13 @@
-﻿import Icon from '../components/Icon'
+import Icon from '../components/Icon'
 import { Badge } from '../components/ui'
 import { batchName } from '../features/batches/batch'
 import Trends from '../features/dashboard/Trends'
-import { preCoolingSensors, sensors, trendSeries } from '../features/dashboard/sensorData'
+import { latestReading, sensors, trendSeries } from '../features/dashboard/sensorData'
 
-export default function SensorHistory({ sensor, batch, onBack }) {
+export default function SensorHistory({ sensor, batch, onBack, readings, sample }) {
   const metric = trendSeries[sensor]
-  const sample = batch ? batch.sample : preCoolingSensors.some((item) => item[5] === sensor)
   const data = sensors.find((item) => item[5] === sensor)
-  const [icon, , value, unit, , , tone] = data
+  const [icon, , placeholder, unit, , , tone] = data
 
   return (
     <>
@@ -19,9 +18,9 @@ export default function SensorHistory({ sensor, batch, onBack }) {
       </div>
       <article className="card metric sensor-current">
         <span className={'icon-tile ' + tone}><Icon name={icon} size={19} /></span>
-        <div><h3>Latest reading</h3><div className="reading">{sample ? value : '—'}<span>{unit}</span></div></div>
+        <div><h3>{sample ? 'Latest sample reading' : 'Latest reading'}</h3><div className="reading">{latestReading(readings, sensor) ?? placeholder}<span>{unit}</span></div></div>
       </article>
-      <Trends title="Sensor History" metric={metric} sample={sample} />
+      <Trends title="Sensor History" sensor={sensor} readings={readings} sample={sample} />
     </>
   )
 }

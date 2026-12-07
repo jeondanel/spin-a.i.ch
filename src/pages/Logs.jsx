@@ -41,10 +41,10 @@ export default function Logs({ events, filter, setFilter, query, setQuery }) {
             <tbody>
               {visibleEvents.map((event) => (
                 <tr key={event.id}>
-                  <td>{dateTime(event.date)}</td>
-                  <td><Badge tone={eventTones[event.type] ?? 'neutral'} dot>{event.type}</Badge></td>
-                  <td>{event.title}</td>
-                  <td>{event.description}</td>
+                  <td data-label="Time">{dateTime(event.date)}</td>
+                  <td data-label="Type"><Badge tone={eventTones[event.type] ?? 'neutral'} dot>{event.type}</Badge></td>
+                  <td data-label="Event">{event.title}{event.sample && <small className="sample-event">Sample event</small>}</td>
+                  <td data-label="Details">{event.description}</td>
                 </tr>
               ))}
               {!visibleEvents.length && <tr><td colSpan="4">No matching events.</td></tr>}

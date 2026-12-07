@@ -1,12 +1,17 @@
-const cacheName = 'spin-shell-v2'
+﻿const cacheName = 'spin-shell-v3'
+const assetPath = /^\/assets\/[\w.-]+$/
 
 self.addEventListener('install', (event) => {
   event.waitUntil((async () => {
     const cache = await caches.open(cacheName)
-    await cache.addAll([
-      new Request('/', { cache: 'reload' }),
-      '/manifest.webmanifest', '/app-192.png', '/app-512.png', '/spinach-camera.jpg',
-    ])
+    const shell = await fetch('/', { cache: 'reload' })
+    if (!shell.ok) throw new Error('App shell unavailable')
+    const assets = [...(await shell.clone().text()).matchAll(/(?:src|href)="(\/assets\/[\w.-]+)"/g)].map((match) => match[1])
+    await cache.addAll([...new Set(['/manifest.webmanifest', '/app-192.png', '/app-512.png', ...assets])])
+    const styles = await Promise.all(assets.filter((asset) => asset.endsWith('.css')).map(async (asset) => (await cache.match(asset)).text()))
+    const fonts = styles.flatMap((style) => [...style.matchAll(/url\(["']?(\/assets\/[\w.-]+\.woff2)["']?\)/g)].map((match) => match[1]))
+    await cache.addAll([...new Set(fonts)])
+    await cache.put('/', shell)
     await self.skipWaiting()
   })())
 })
@@ -29,15 +34,25 @@ self.addEventListener('notificationclick', (event) => {
 self.addEventListener('fetch', (event) => {
   const { request } = event
   const url = new URL(request.url)
-  if (request.method !== 'GET' || url.origin !== self.location.origin || url.pathname === '/api/weather') return
+  if (request.method !== 'GET' || url.origin !== self.location.origin || url.pathname.startsWith('/api/')) return
+
+  const navigation = request.mode === 'navigate'
+  const asset = assetPath.test(url.pathname)
+  if (!navigation && !asset && !['/app-192.png', '/app-512.png', '/manifest.webmanifest'].includes(url.pathname)) return
+
   event.respondWith((async () => {
     const cache = await caches.open(cacheName)
-    try {
-      const response = await fetch(request, request.mode === 'navigate' ? { cache: 'no-cache' } : undefined)
-      if (response.ok) await cache.put(request, response.clone())
-      return response
-    } catch {
-      return (await cache.match(request)) ?? (request.mode === 'navigate' ? await cache.match('/') : Response.error())
+    if (asset) {
+      const stored = await cache.match(request)
+      if (stored) return stored
     }
+    let response
+    try {
+      response = await fetch(request, navigation ? { cache: 'no-cache' } : undefined)
+      if (response.ok && (asset || url.pathname === '/')) await cache.put(request, response.clone())
+      if (!navigation || response.status < 500) return response
+    } catch { /* Fall back to the cached app shell or asset when offline. */ }
+
+    return (await cache.match(request)) ?? (navigation ? await cache.match('/') : undefined) ?? response ?? Response.error()
   })())
 })

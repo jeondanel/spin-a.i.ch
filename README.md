@@ -11,7 +11,15 @@ npm run dev
 
 Run `npm run lint` and `npm run build` to check the project. Run `npm run preview` after building to serve the production output and try the PWA install flow. On Windows, use `npm.cmd` if PowerShell blocks the npm script.
 
-Sign in with the demo password `spin-demo` to access all views.
+For local development, sign in with `spin-demo` or set `DASHBOARD_PASSWORD` in `.env.local`.
+
+## Production sign-in and rate limits
+
+1. Run [supabase/login-rate-limit.sql](supabase/login-rate-limit.sql) in the project's Supabase SQL Editor.
+2. In Vercel's server environment, set `DASHBOARD_PASSWORD` to a private password, `DASHBOARD_SESSION_SECRET` to a random secret of at least 32 characters, and set `SUPABASE_URL` and `SUPABASE_SERVICE_ROLE_KEY`. Keep these settings server-side and redeploy.
+3. To rate-limit requests at the edge as well, configure project Firewall rate limits for `POST /api/auth` and `/api/weather` as appropriate for the traffic.
+
+Three incorrect password attempts from the same client IP within five minutes start a five-minute cooldown. Supabase enforces the limit across production instances and concurrent requests. Local development uses an in-memory limiter unless the Supabase server settings are supplied. The application does not replace Vercel's network-level DDoS mitigation.
 
 ## Test phone notifications
 
@@ -21,7 +29,9 @@ Open the deployed HTTPS app on the phone. On iPhone or iPad, add the app to the 
 
 Set `OPENWEATHER_API_KEY` in `.env.local` and configure the farm location using `OPENWEATHER_CITY` (for example, `"Manila,PH"`). For a more precise location, set both `OPENWEATHER_LAT` and `OPENWEATHER_LON`. Coordinates take precedence over city lookup, and the city can serve as the display label. After saving the file, select **Retry weather** or reload the dashboard.
 
-The dashboard reads current conditions through `/api/weather`. The 24-hour peak precipitation chance is the highest probability among the available three-hour forecast periods. The historical Weather chart still uses demo readings. On Vercel, set the same variables in the project's server environment for the weather function.
+The dashboard reads current conditions through `/api/weather`. The 24-hour peak precipitation chance is the highest probability among the available three-hour forecast periods. Weather history stays empty until actual readings are available. On Vercel, set the same weather variables in the project's server environment for the weather function.
+
+The dashboard shows labeled sample sensor readings until an active batch has readings. Logs include labeled example events. These previews are separate from saved batch records and never generate alerts. To clear active and archived batches in the current browser, use **Batches → Delete all batches** and confirm.
 
 ## Repository layout
 
@@ -39,6 +49,6 @@ The dashboard reads current conditions through `/api/weather`. The 24-hour peak 
 | `src/styles/` | Global CSS, theme tokens, and responsive styles |
 | `public/` | PWA manifest, service worker, and directly served imagery |
 
-The demo remembers sign-in in the browser until you choose **Account → Lock**. Enter the same password to unlock. It also stores the theme, batches, and logs locally. Production authentication, password recovery, and live device data require backend integration.
+Sign-in uses a seven-day HTTP-only session cookie. **Account → Lock** clears the browser session. The theme, batches, and logs are stored locally. The service worker caches the app shell and versioned assets, while authentication responses stay out of the cache. Opening the dashboard after a full reload requires an online session check. Password recovery and live device telemetry remain pending.
 
 The monitoring app follows the page layout and PWA startup conventions from [Pech-Eye](https://github.com/jeondanel/pech-eye-smart-nursery-and-irrigation/tree/98ad5712a255f727c37ae248ae4d64accd52805b/software/monitoring).

@@ -29,12 +29,13 @@ function FolderList({ batches, onOpen, emptyMessage }) {
 
 export default function Photos({ batch, records, onOpen }) {
   const [photoTab, setPhotoTab] = useState(currentTab)
-  const [folder, setFolder] = useState(null)
+  const [folderId, setFolderId] = useState(null)
+  const folder = records.find((record) => record.id === folderId)
   const stopped = photoTab === stoppedTab
 
   function selectTab(tab) {
     setPhotoTab(tab)
-    setFolder(null)
+    setFolderId(null)
   }
 
   return (
@@ -46,14 +47,14 @@ export default function Photos({ batch, records, onOpen }) {
         : <Empty icon="leaf">No batch is being monitored.</Empty>)}
       {photoTab !== currentTab && (folder ? (
         <>
-          <button className="text-button back" onClick={() => setFolder(null)}><Icon name="back" size={16} /> Back to folders</button>
+          <button className="text-button back" onClick={() => setFolderId(null)}><Icon name="back" size={16} /> Back to folders</button>
           <h2>{batchName(folder)}</h2>
           <Gallery photos={folder.photos} onOpen={onOpen} />
         </>
       ) : (
         <FolderList
           batches={records.filter(({ status }) => status === (stopped ? 'Stopped' : 'Harvested'))}
-          onOpen={setFolder}
+          onOpen={(record) => setFolderId(record.id)}
           emptyMessage={stopped ? 'No stopped batches yet.' : 'No harvested batches yet.'}
         />
       ))}

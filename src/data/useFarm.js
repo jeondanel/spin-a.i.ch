@@ -1,10 +1,10 @@
 import { useEffect, useState } from 'react'
-import { initialFarm } from './demoFarm'
+import { initialFarm, loadFarm } from './farmState'
 import { batchName } from '../features/batches/batch'
 import useStored from '../hooks/useStored'
 
 export default function useFarm() {
-  const [farm, setFarm] = useStored('spin-farm-v1', initialFarm)
+  const [farm, setFarm] = useStored('spin-farm-v1', initialFarm, loadFarm)
   const [message, setMessage] = useState('')
   const { batch } = farm
 
@@ -23,7 +23,7 @@ export default function useFarm() {
   function startMonitoring() {
     const start = new Date().toISOString()
     updateFarm((previous) => ({
-      batch: { id: previous.nextId, start, sample: false, photos: [] },
+      batch: { id: previous.nextId, start, photos: [] },
       nextId: previous.nextId + 1,
     }), 'Monitoring started', 'A new spinach batch was opened.')
   }
@@ -44,5 +44,9 @@ export default function useFarm() {
     }), 'Batch record deleted', batchName(record))
   }
 
-  return { ...farm, message, startMonitoring, finishMonitoring, deleteRecord }
+  function clearBatches() {
+    updateFarm(() => ({ batch: null, records: [], nextId: 1 }), 'Batches cleared', 'Removed all batch records and stopped any active monitoring in this browser.')
+  }
+
+  return { ...farm, message, startMonitoring, finishMonitoring, deleteRecord, clearBatches }
 }

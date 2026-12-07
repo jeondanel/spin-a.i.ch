@@ -69,6 +69,8 @@ export function createWeatherHandler(env) {
   let cached
   let expiresAt = 0
   let pending
+  let retryAt = 0
+  let lastError
 
   async function refresh() {
     location ??= await resolveLocation(config)
@@ -81,7 +83,9 @@ export function createWeatherHandler(env) {
     function send(status, body) {
       res.statusCode = status
       res.setHeader('Content-Type', 'application/json; charset=utf-8')
-      res.setHeader('Cache-Control', 'no-store')
+      const cacheable = status === 200 && !body.stale
+      res.setHeader('Cache-Control', cacheable ? 'public, max-age=60' : 'no-store')
+      if (cacheable) res.setHeader('Vercel-CDN-Cache-Control', 's-maxage=300, stale-while-revalidate=60')
       res.end(JSON.stringify(body))
     }
 
@@ -89,11 +93,15 @@ export function createWeatherHandler(env) {
       res.setHeader('Allow', 'GET')
       return send(405, { error: 'Method not allowed.' })
     }
+    if (req.url?.includes('?')) return send(400, { error: 'The weather endpoint uses the configured farm location.' })
     if (!config.key) return send(503, { error: 'OpenWeather API key is missing.' })
     if (!config.city && !config.lat && !config.lon) {
       return send(503, { error: 'Farm weather location is not configured.' })
     }
     if (Date.now() < expiresAt) return send(200, cached)
+    if (Date.now() < retryAt) {
+      return cached ? send(200, { ...cached, stale: true }) : send(502, { error: lastError })
+    }
 
     try {
       pending ??= refresh().finally(() => { pending = undefined })
@@ -108,9 +116,10 @@ export function createWeatherHandler(env) {
         'OpenWeather could not find the configured farm location.',
         'OpenWeather returned incomplete conditions.',
       ]
-      const message = safeMessages.includes(error.message) ? error.message : 'OpenWeather is temporarily unavailable.'
+      lastError = safeMessages.includes(error.message) ? error.message : 'OpenWeather is temporarily unavailable.'
+      retryAt = Date.now() + 30_000
       if (cached) return send(200, { ...cached, stale: true })
-      return send(502, { error: message })
+      return send(502, { error: lastError })
     }
   }
 }

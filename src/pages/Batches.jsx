@@ -5,13 +5,14 @@ import { batchDay, batchName } from '../features/batches/batch'
 import Record from './Record'
 import { recordHref } from '../app/routes'
 
-export default function Batches({ records, record, navigate, onOpen, onDelete }) {
+export default function Batches({ records, record, navigate, activeBatch, onOpen, onDelete, onClear }) {
   if (record) return <Record key={record.id} batch={record} onBack={() => navigate('/batches')} onOpen={onOpen} />
 
   return (
     <>
       <div className="page-heading">
         <div><h1>Batches</h1><p>Review harvests, past monitoring sessions, and crop performance.</p></div>
+        {(activeBatch || records.length > 0) && <Button icon="trash" variant="danger" onClick={onClear}>Delete all batches</Button>}
       </div>
       {records.map((item) => (
         <article className="card batch-list" key={item.id}>

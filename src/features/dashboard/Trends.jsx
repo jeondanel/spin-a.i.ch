@@ -1,95 +1,116 @@
-﻿import { useState } from 'react'
-import { Empty, Pills } from '../../components/ui'
-import { trendGroups } from './sensorData'
+import { useState } from 'react'
+import { Badge, Empty, Pills } from '../../components/ui'
+import { trendGroups, trendSeries } from './sensorData'
 
-const times = ['10 AM', '1 PM', '4 PM', '7 PM', '10 PM', '1 AM', '4 AM', '7 AM', '10 AM']
 const formatValue = (value, unit) => value + (unit === '°C' ? ' ' : '') + unit
 const color = (series) => 'var(--trend-' + series.color + ')'
 
-export default function Trends({ tab, setTab, title = 'Monitoring History & Trends', sample, metric }) {
-  const [range, setRange] = useState('24 hours')
+export default function Trends({ tab, setTab, title = 'Monitoring History & Trends', readings = [], sensor, sample = false }) {
   const [point, setPoint] = useState(null)
-  const series = metric ? [metric] : trendGroups[tab]
-  const start = range === '12 hours' ? 4 : 0
-  const labels = times.slice(start)
+  const [range, setRange] = useState(24)
+  const ids = sensor ? [sensor] : trendGroups[tab]
+  const matching = readings
+    .filter((item) => Number.isFinite(Date.parse(item.date)) && ids.some((id) => Number.isFinite(item.values?.[id])))
+    .toSorted((a, b) => Date.parse(a.date) - Date.parse(b.date))
+  const end = matching.length ? Date.parse(matching.at(-1).date) : 0
+  const data = matching.filter((item) => Date.parse(item.date) >= end - range * 3600000)
+  const series = ids.map((id) => ({
+    id,
+    ...trendSeries[id],
+    values: data.map((item) => item.values?.[id]),
+  })).filter((item) => item.values.some(Number.isFinite))
   const axes = [...new Set(series.map(({ unit }) => unit))].map((unit) => {
-    const matching = series.filter((item) => item.unit === unit)
-    return { unit, min: Math.min(...matching.map((item) => item.min)), max: Math.max(...matching.map((item) => item.max)) }
+    const values = series.filter((item) => item.unit === unit).flatMap((item) => item.values).filter(Number.isFinite)
+    let min = Infinity
+    let max = -Infinity
+    for (const value of values) {
+      min = Math.min(min, value)
+      max = Math.max(max, value)
+    }
+    return { unit, min: min === max ? min - 1 : min, max: min === max ? max + 1 : max }
   })
-  const x = (index) => 62 + index * 876 / (labels.length - 1)
+  const first = data.length ? Date.parse(data[0].date) : 0
+  const span = data.length ? Date.parse(data.at(-1).date) - first : 0
+  const x = (i) => span ? 62 + 876 * (Date.parse(data[i].date) - first) / span : 500
   const y = (value, unit) => {
     const { min, max } = axes.find((axis) => axis.unit === unit)
     return 207 - 177 * (value - min) / (max - min)
   }
-  const pointLabel = (index) => series.map(({ label, unit, values }) => label + ' ' + formatValue(values[index + start], unit)).join(' · ')
+  const showPoint = point !== null && point < data.length
+  const marker = showPoint ? point : data.length === 1 ? 0 : null
+  const time = (index) => new Date(data[index].date).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })
 
   return (
     <section className="card trends">
       <div className="chart-header">
-        <div>
-          <h2>{title}</h2>
-          <p>{metric ? metric.label + ' over time' : 'Temperature, humidity, and water conditions over time'}</p>
-        </div>
-        <select aria-label="Chart time range" value={range} onChange={(event) => { setPoint(null); setRange(event.target.value) }}>
-          <option>24 hours</option>
-          <option>12 hours</option>
-        </select>
+        <h2>{title}</h2>
+        {data.length > 0 && (
+          <div className="inline">
+            {sample && !sensor && <Badge tone="neutral">Sample readings</Badge>}
+            <select aria-label="Chart time range" value={range} onChange={(event) => { setPoint(null); setRange(Number(event.target.value)) }}>
+              <option value="24">24 hours</option>
+              <option value="12">12 hours</option>
+            </select>
+          </div>
+        )}
       </div>
-      <div className="chart-controls">
-        {!metric && <Pills items={Object.keys(trendGroups)} value={tab} onChange={(group) => { setPoint(null); setTab(group) }} />}
-        <div className="legend">
-          {series.map((item) => (
-            <span key={item.label}>
-              <svg width="20" height="10" viewBox="0 0 20 10" aria-hidden="true">
-                <line x1="1" x2="19" y1="5" y2="5" stroke={color(item)} strokeWidth="3" strokeDasharray={item.dash} />
-              </svg>
-              {item.label}
-            </span>
-          ))}
-        </div>
-      </div>
-      {sample ? (
-        <div className="chart">
-          <svg viewBox="0 0 1000 240" role="group" aria-label={metric ? metric.label + ' chart' : tab + ' sensor trends'} onPointerLeave={() => setPoint(null)}>
-            {[0, 1, 2, 3, 4].map((step) => {
-              const row = 30 + step * 177 / 4
-              return (
-                <g key={step}>
+      {!sensor && <div className="chart-controls"><Pills items={Object.keys(trendGroups)} value={tab} onChange={(group) => { setPoint(null); setTab(group) }} /></div>}
+      {!data.length ? <Empty icon="activity">{tab === 'Weather' ? 'No weather history yet.' : 'No sensor readings yet.'}</Empty> : (
+        <>
+          <div className="chart-controls legend">
+            {series.map((item) => (
+              <span key={item.id}>
+                <svg width="20" height="10" viewBox="0 0 20 10" aria-hidden="true">
+                  <line x1="1" x2="19" y1="5" y2="5" stroke={color(item)} strokeWidth="3" strokeDasharray={item.dash} />
+                </svg>
+                {item.label}
+              </span>
+            ))}
+          </div>
+          <div className="chart">
+            <svg viewBox="0 0 1000 240" role="group" aria-label={title} onPointerLeave={() => setPoint(null)}>
+              {[0, 1, 2, 3, 4].map((step) => {
+                const row = 30 + step * 177 / 4
+                return <g key={step}>
                   <line x1="62" x2="938" y1={row} y2={row} className="chart-grid" />
                   {axes.map(({ unit, min, max }, index) => (
                     <text key={unit} x={index === 0 ? 51 : 949} y={row + 4} textAnchor={index === 0 ? 'end' : 'start'}>
-                      {formatValue(max - step * (max - min) / 4, unit)}
+                      {formatValue(Number((max - step * (max - min) / 4).toFixed(1)), unit)}
                     </text>
                   ))}
                 </g>
-              )
-            })}
-            {series.map((item) => (
-              <polyline key={item.label} className="chart-line" stroke={color(item)} strokeDasharray={item.dash}
-                points={item.values.slice(start).map((value, index) => x(index) + ',' + y(value, item.unit)).join(' ')} />
-            ))}
-            {labels.map((label, index) => <text key={index} x={x(index)} y="230" textAnchor="middle">{label}</text>)}
-            {point !== null && (
-              <g>
-                <line className="guide" x1={x(point)} x2={x(point)} y1="30" y2="207" />
-                {series.map((item) => <circle key={item.label} fill={color(item)} cx={x(point)} cy={y(item.values[point + start], item.unit)} r="5" />)}
-              </g>
+              })}
+              {series.map((item) => (
+                <polyline key={item.id} className="chart-line" stroke={color(item)} strokeDasharray={item.dash}
+                  points={item.values.map((value, i) => Number.isFinite(value) ? x(i) + ',' + y(value, item.unit) : '').filter(Boolean).join(' ')} />
+              ))}
+              {data.map((reading, i) => i === 0 || i === data.length - 1 || (data.length <= 7 && i % 2 === 0)
+                ? <text key={reading.date + i} x={x(i)} y="230" textAnchor="middle">{time(i)}</text> : null)}
+              {data.map((reading, i) => {
+                const left = i === 0 ? 62 : (x(i - 1) + x(i)) / 2
+                const right = i === data.length - 1 ? 938 : (x(i) + x(i + 1)) / 2
+                return <rect key={reading.date + i} x={left} width={right - left} y="28" height="181" fill="transparent"
+                  tabIndex="0" aria-label={time(i) + ' · ' + series.filter((item) => Number.isFinite(item.values[i])).map((item) => item.label + ' ' + formatValue(item.values[i], item.unit)).join(' · ')}
+                  onPointerEnter={() => setPoint(i)} onFocus={() => setPoint(i)} onBlur={() => setPoint(null)} />
+              })}
+              {marker !== null && (
+                <g pointerEvents="none">
+                  {showPoint && <line className="guide" x1={x(marker)} x2={x(marker)} y1="30" y2="207" />}
+                  {series.filter((item) => Number.isFinite(item.values[marker])).map((item) => (
+                    <circle key={item.id} fill={color(item)} cx={x(marker)} cy={y(item.values[marker], item.unit)} r="5" />
+                  ))}
+                </g>
+              )}
+            </svg>
+            {showPoint && (
+              <div className="chart-tooltip" style={{ left: Math.min(70, Math.max(2, x(point) / 10)) + '%' }}>
+                <strong>{time(point)}</strong>
+                {series.filter((item) => Number.isFinite(item.values[point])).map((item) => <span key={item.id}>{item.label} · {formatValue(item.values[point], item.unit)}</span>)}
+              </div>
             )}
-            {labels.map((label, index) => {
-              const width = 876 / (labels.length - 1)
-              return <rect key={index} x={x(index) - width / 2} width={width} y="28" height="181" fill="transparent"
-                tabIndex="0" aria-label={label + ' · ' + pointLabel(index)}
-                onPointerEnter={() => setPoint(index)} onFocus={() => setPoint(index)} onBlur={() => setPoint(null)} />
-            })}
-          </svg>
-          {point !== null && (
-            <div className="chart-tooltip" style={{ left: Math.min(70, Math.max(2, x(point) / 10)) + '%' }}>
-              <strong>{labels[point]}</strong>
-              {series.map(({ label, unit, values }) => <span key={label}>{label} · {formatValue(values[point + start], unit)}</span>)}
-            </div>
-          )}
-        </div>
-      ) : <Empty icon="activity">No sensor readings for this batch yet.</Empty>}
+          </div>
+        </>
+      )}
     </section>
   )
 }

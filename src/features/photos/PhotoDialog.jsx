@@ -5,7 +5,7 @@ import { dateTime } from '../../lib/formatDate'
 export default function PhotoDialog({ photo, onClose }) {
   return (
     <Dialog title="Camera Capture" onClose={onClose}>
-      <img className="modal-photo" src={photo.image} alt={'Sample spinach camera view · ' + photo.stage} />
+      <img className="modal-photo" src={photo.image} alt={photo.stage ? 'Spinach camera capture · ' + photo.stage : 'Spinach camera capture'} />
       <p>{dateTime(photo.date)}</p>
       <div className="inline">
         <Badge>{photo.health}</Badge>

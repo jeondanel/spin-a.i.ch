@@ -11,14 +11,20 @@ export default function Record({ batch, onBack, onOpen }) {
   const [tab, setTab] = useState('Chamber')
   const days = Math.floor(hours(batch) / 24)
   const growingPeriod = days === 0 ? 'Less than 1 day' : days + (days === 1 ? ' day' : ' days')
+  const readings = batch.readings ?? []
+  function average(sensor) {
+    const values = readings.map((reading) => reading.values?.[sensor]).filter(Number.isFinite)
+    return values.length ? (values.reduce((sum, value) => sum + value, 0) / values.length).toFixed(1) : '—'
+  }
+  const outdoorHumidity = average('outdoor-humidity')
   const summaries = [
     ['calendar', 'Growing period', growingPeriod, '', ''],
-    ['temperature', 'Avg chamber temp', batch.sample ? '22.1' : '—', '°C', ''],
-    ['droplet', 'Avg chamber humidity', batch.sample ? '71' : '—', '%', ''],
-    ['water', 'Avg water temp', batch.sample ? '18.5' : '—', '°C', ''],
-    ['reservoir', 'Reservoir / misting cycles', batch.sample ? '88%' : '—', '', batch.sample ? '96 misting cycles' : '0 misting cycles'],
-    ['sun', 'Outdoor average temp', batch.sample ? '29.3' : '—', '°C', batch.sample ? '67% RH' : ''],
-    ['photo', 'Photos / sensor readings', batch.photos.length + ' / ' + (batch.sample ? '864' : '0'), '', ''],
+    ['temperature', 'Avg chamber temp', average('chamber-temperature'), '°C', ''],
+    ['droplet', 'Avg chamber humidity', average('chamber-humidity'), '%', ''],
+    ['water', 'Avg water temp', average('water-temperature'), '°C', ''],
+    ['reservoir', 'Reservoir / misting cycles', average('reservoir-level'), '%', Number.isFinite(batch.mistingCycles) ? batch.mistingCycles + ' misting cycles' : ''],
+    ['sun', 'Outdoor average temp', average('outdoor-temperature'), '°C', outdoorHumidity === '—' ? '' : outdoorHumidity + '% RH'],
+    ['photo', 'Photos / sensor readings', batch.photos.length + ' / ' + readings.length, '', ''],
   ]
   return (
     <>
@@ -38,7 +44,7 @@ export default function Record({ batch, onBack, onOpen }) {
           {summaries.map((item) => <Metric key={item[1]} data={[...item, '', 'green']} />)}
         </div>
       </section>
-      <Trends tab={tab} setTab={setTab} title="Sensor Trends" sample={batch.sample} />
+      <Trends tab={tab} setTab={setTab} title="Sensor Trends" readings={readings} />
       <section>
         <div className="section-heading"><h2>Batch Photos</h2></div>
         <Gallery photos={batch.photos} onOpen={onOpen} />

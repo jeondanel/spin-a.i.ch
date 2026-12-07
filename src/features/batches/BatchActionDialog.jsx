@@ -8,11 +8,13 @@ const titles = {
   harvest: 'Mark as harvested',
   stop: 'Stop monitoring',
   delete: 'Delete batch record',
+  clear: 'Delete all batches',
 }
 
 export default function BatchActionDialog({ action, record, onCancel, onConfirm }) {
   const [notes, setNotes] = useState('')
   const ending = action === 'harvest' || action === 'stop'
+  const destructive = action === 'delete' || action === 'clear' || action === 'stop'
 
   function submit(event) {
     event.preventDefault()
@@ -24,6 +26,7 @@ export default function BatchActionDialog({ action, record, onCancel, onConfirm 
       <form onSubmit={submit}>
         {action === 'start' && <p>Start a new spinach batch from seedling to harvest. Verify the water temperature before planting.</p>}
         {action === 'delete' && <p>Remove {batchName(record)} and its photos from this browser’s batch history?</p>}
+        {action === 'clear' && <p>Delete all batches and their photos from this browser? Any active monitoring will stop. This cannot be undone.</p>}
         {ending && (
           <label>
             Batch notes (optional)
@@ -32,7 +35,7 @@ export default function BatchActionDialog({ action, record, onCancel, onConfirm 
         )}
         <div className="modal-actions">
           <Button type="button" onClick={onCancel}>Cancel</Button>
-          <Button type="submit" variant={action === 'delete' || action === 'stop' ? 'danger' : 'primary'}>{titles[action]}</Button>
+          <Button type="submit" variant={destructive ? 'danger' : 'primary'}>{titles[action]}</Button>
         </div>
       </form>
     </Dialog>

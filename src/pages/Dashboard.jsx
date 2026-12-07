@@ -6,7 +6,7 @@ import Camera from '../features/dashboard/Camera'
 import Metric from '../features/dashboard/Metric'
 import OutdoorWeather from '../features/dashboard/OutdoorWeather'
 import Trends from '../features/dashboard/Trends'
-import { preCoolingSensors, sensors } from '../features/dashboard/sensorData'
+import { latestReading, preCoolingSensors, sensors } from '../features/dashboard/sensorData'
 
 function BatchHero({ batch, onAction }) {
   return (
@@ -31,7 +31,7 @@ function BatchHero({ batch, onAction }) {
       </div>
       {batch ? (
         <div className="hero-actions">
-          <Badge dot tone={batch.sample ? 'green' : 'neutral'}>{batch.sample ? 'Sensors connected' : 'Awaiting sensor data'}</Badge>
+          {!batch.readings?.length && <Badge dot tone="neutral">Awaiting sensor data</Badge>}
           <div className="inline">
             <Button icon="check" variant="primary" onClick={() => onAction('harvest')}>Mark as harvested</Button>
             <Button icon="stop" variant="danger" onClick={() => onAction('stop')}>Stop monitoring</Button>
@@ -44,13 +44,14 @@ function BatchHero({ batch, onAction }) {
   )
 }
 
-function monitoringMetrics(batch) {
-  if (!batch) return preCoolingSensors
-  if (batch.sample) return sensors
-  return sensors.map(([icon, label, , unit, , group, tone]) => [icon, label, '—', unit, 'Awaiting data', group, tone])
+function monitoringMetrics(batch, readings) {
+  return (batch ? sensors : preCoolingSensors).map(([icon, label, placeholder, unit, emptyHint, sensor, tone]) => {
+    const value = latestReading(readings, sensor)
+    return [icon, label, value ?? placeholder, unit, value === undefined ? emptyHint : '', sensor, tone]
+  })
 }
 
-export default function Dashboard({ batch, tab, setTab, installed, installApp, onAction, onOpenPhoto }) {
+export default function Dashboard({ batch, tab, setTab, installed, installApp, onAction, onOpenPhoto, weather, readings, sample }) {
   return (
     <>
       <div className="page-heading">
@@ -60,19 +61,15 @@ export default function Dashboard({ batch, tab, setTab, installed, installApp, o
       <section>
         <div className="section-heading">
           <h2>{batch ? 'Chamber & Hydroponics' : 'Pre-Cooling Readiness'}</h2>
-          {(!batch || batch.sample) && <span className="section-meta">Sample sensor readings</span>}
+          {sample && <Badge tone="neutral">Sample readings</Badge>}
         </div>
         <div className={batch ? 'metric-grid' : 'readiness'}>
-          {monitoringMetrics(batch).map((data) => <Metric key={data[1]} data={data} linkToHistory />)}
+          {monitoringMetrics(batch, readings).map((data) => <Metric key={data[1]} data={data} linkToHistory />)}
         </div>
       </section>
-      <OutdoorWeather />
-      {batch && (
-        <>
-          <Trends key={batch.id} tab={tab} setTab={setTab} sample={batch.sample} />
-          <Camera batch={batch} onOpen={onOpenPhoto} />
-        </>
-      )}
+      <OutdoorWeather {...weather} />
+      <Trends key={batch?.id ?? 'pre-cooling'} tab={tab} setTab={setTab} readings={readings} sample={sample} />
+      {batch && <Camera batch={batch} onOpen={onOpenPhoto} />}
       {!installed && (
         <button className="card install-banner" onClick={installApp}>
           <span className="icon-tile green"><Icon name="phone" /></span>

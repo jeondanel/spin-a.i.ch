@@ -3,7 +3,7 @@ import { dateTime } from '../../lib/formatDate'
 
 export function Photo({ photo, onOpen }) {
   return <button className="photo-card card" onClick={() => onOpen(photo)}>
-    <img src={photo.image} alt={'Sample spinach camera view · ' + photo.stage} />
+    <img src={photo.image} alt={photo.stage ? 'Spinach camera capture · ' + photo.stage : 'Spinach camera capture'} />
     <span className="photo-info"><strong>{dateTime(photo.date)}</strong><span className="photo-tags"><Badge>{photo.health}</Badge><Badge tone="neutral">{photo.stage}</Badge></span></span>
   </button>
 }
