@@ -34,7 +34,7 @@ export function latestReading(readings = [], sensor) {
 }
 
 export function dailySensorReadings(readings = [], sensor, now = new Date()) {
-  return ['Today', 'Yesterday', 'Day before yesterday'].map((label, daysAgo) => {
+  return ['Today', 'Yesterday', 'Other day'].map((label, daysAgo) => {
     const start = new Date(now)
     start.setHours(0, 0, 0, 0)
     start.setDate(start.getDate() - daysAgo)

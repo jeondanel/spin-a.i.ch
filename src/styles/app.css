@@ -111,7 +111,7 @@ nav .selected { box-shadow: var(--shadow); }
 .workspace { display: grid; gap: 24px; padding-block: 30px 44px; }
 .workspace > *, .retained-view { min-width: 0; }
 .retained-view:not([hidden]) { display: grid; gap: inherit; }
-.page-heading, .section-heading, .inline, .hero-info, .batch-meta, .hero-actions, .chart-header, .chart-controls, .legend, .camera-bar, .analysis-title, .modal-header, .modal-actions { display: flex; align-items: center; gap: 10px; }
+.page-heading, .section-heading, .inline, .hero-info, .batch-meta, .hero-actions, .chart-header, .chart-controls, .legend, .camera-bar, .modal-header, .modal-actions { display: flex; align-items: center; gap: 10px; }
 .page-heading, .section-heading, .spread, .chart-header, .chart-controls, .modal-header { justify-content: space-between; }
 .page-heading p { margin-top: 5px; font-size: .96rem; }
 .section-heading { margin-bottom: 11px; }
@@ -179,30 +179,21 @@ select, input, textarea { background: var(--surface); border: 1px solid var(--bo
 .chart-line { fill: none; stroke-width: 2.6; stroke-linejoin: round; stroke-linecap: round; }
 .chart-tooltip { position: absolute; top: 9%; z-index: 1; pointer-events: none; display: grid; gap: 3px; padding: 8px 11px; background: var(--surface); border: 1px solid var(--border); border-radius: 8px; font-size: .75rem; }
 .camera-bar { padding: 12px 15px; }
-.camera-bar p, .analysis-title p { font-size: .8125rem; }
+.camera-bar p { font-size: .8125rem; }
 .status-dot { margin-right: 5px; color: var(--green); }
 .status-dot.offline { color: var(--red); }
 .crop-card { padding: 14px; }
 .crop-card h3 { margin-bottom: 10px; }
+.crop-assessment { display: grid; gap: 10px; margin: 0; }
+.crop-assessment > div { padding: 10px 12px; background: var(--soft); border-radius: 9px; }
+.crop-assessment dt { color: var(--muted); font-size: .8125rem; }
+.crop-assessment dd { margin: 3px 0 0; overflow-wrap: anywhere; }
 .photo-card { width: 100%; padding: 0; overflow: hidden; text-align: left; }
 .photo-card:hover, .folder-card:hover { border-color: var(--primary); }
 .photo-card img { width: 100%; aspect-ratio: 16 / 9; object-fit: cover; background: var(--green-bg); }
 .crop-card img { aspect-ratio: 2.7; }
-.analysis-photo { width: 100%; object-fit: cover; border-radius: 10px; margin-bottom: 10px; background: var(--soft); }
-.analysis-preview { display: grid; gap: 12px; align-items: start; }
-.analysis-preview-wide { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-.analysis-image { margin: 0; }
-.analysis-image .analysis-photo { aspect-ratio: 16 / 9; margin-bottom: 5px; }
-.analysis-image figcaption { color: var(--muted); font-size: .8125rem; }
-.analysis-readings { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin: 10px 0 0; }
-.analysis-readings div { display: flex; flex-direction: column; gap: 5px; padding: 9px 11px; border-radius: 9px; background: var(--soft); }
-.analysis-readings dt { flex: 1; color: var(--muted); font-size: .8125rem; line-height: 1.4; }
-.analysis-readings dd { margin: 0; font-size: 1.0625rem; font-weight: 600; font-variant-numeric: tabular-nums; }
-.analysis-readings dd span { font-size: .8125rem; color: var(--muted); }
 .photo-info { display: grid; padding: 11px; gap: 7px; }
 .photo-tags { display: flex; flex-wrap: wrap; gap: 5px; }
-.analysis-title { margin-bottom: 12px; }
-.analysis-title .badge { margin-left: auto; }
 .growth-steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 7px; margin-top: 20px; }
 .growth-steps span { font-size: .75rem; color: var(--muted); border-top: 4px solid var(--border); padding-top: 6px; }
 .growth-steps .passed { border-color: var(--trend-forest); }
@@ -308,7 +299,9 @@ dialog[open]::backdrop { animation: backdrop-in 180ms ease-out; }
   .log-card td .badge { justify-self: start; }
 }
 @media (max-width: 640px) {
-  .analysis-preview-wide, .sensor-days { grid-template-columns: 1fr; }
+  .sensor-days { gap: 6px; }
+  .sensor-current { justify-content: center; padding: 9px 4px; text-align: center; }
+  .sensor-current .icon-tile { display: none; }
   .chart.daily-chart svg { min-width: 0; }
   .daily-chart svg text { font-size: 17px; }
   .topbar { position: sticky; top: 0; z-index: 6; }
@@ -360,6 +353,9 @@ dialog[open]::backdrop { animation: backdrop-in 180ms ease-out; }
   .metric-grid .metric h3 { min-height: 2.7em; }
   .reading { margin-top: 5px; font-size: 1.625rem; line-height: 1.2; letter-spacing: -.035em; }
   .reading span { font-size: .875rem; }
+  .sensor-current h3 { font-size: .75rem; }
+  .sensor-current .reading { font-size: clamp(1rem, 4.4vw, 1.25rem); white-space: nowrap; }
+  .sensor-current .reading span { margin-left: 2px; font-size: .6875rem; }
   .metric p { margin-top: 5px; line-height: 1.5; }
 }
 @media (max-width: 460px) {

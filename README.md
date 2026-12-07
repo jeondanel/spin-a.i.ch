@@ -35,6 +35,8 @@ The dashboard reads current conditions through `/api/weather`. The 24-hour peak 
 
 The dashboard shows labeled sample sensor readings until an active batch has readings. Logs include labeled example events. These previews are separate from saved batch records and never generate alerts. To clear active and archived batches in the current browser, use **Batches → Delete all batches** and confirm.
 
+Crop Growth Analysis displays the spinach model's `health`, `stage`, and `summary` from the batch's `analysis` result. It also supports older captures with a text `analysis` and associated `health` and `stage` fields. The dashboard displays photos separately under Recent Picture.
+
 ## Repository layout
 
 | Path | Responsibility |
