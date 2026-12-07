@@ -1,7 +1,14 @@
-﻿const cacheName = 'spin-shell-v1'
+const cacheName = 'spin-shell-v2'
 
 self.addEventListener('install', (event) => {
-  event.waitUntil(caches.open(cacheName).then((cache) => cache.addAll(['/','/manifest.webmanifest', '/app-192.png', '/app-512.png', '/spinach-camera.jpg'])))
+  event.waitUntil((async () => {
+    const cache = await caches.open(cacheName)
+    await cache.addAll([
+      new Request('/', { cache: 'reload' }),
+      '/manifest.webmanifest', '/app-192.png', '/app-512.png', '/spinach-camera.jpg',
+    ])
+    await self.skipWaiting()
+  })())
 })
 
 self.addEventListener('activate', (event) => {
@@ -15,7 +22,7 @@ self.addEventListener('fetch', (event) => {
   event.respondWith((async () => {
     const cache = await caches.open(cacheName)
     try {
-      const response = await fetch(request)
+      const response = await fetch(request, request.mode === 'navigate' ? { cache: 'no-cache' } : undefined)
       if (response.ok) await cache.put(request, response.clone())
       return response
     } catch {
