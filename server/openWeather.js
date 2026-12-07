@@ -9,6 +9,7 @@ async function requestWeather(path, params, key) {
     if (response.status === 401 || response.status === 403) {
       throw new Error('OpenWeather did not accept the API key.')
     }
+    if (response.status === 429) throw new Error('OpenWeather request limit reached. Try again later.')
     throw new Error('OpenWeather is temporarily unavailable.')
   }
   return response.json()
@@ -101,6 +102,7 @@ export function createWeatherHandler(env) {
       // Network errors may include the upstream URL. Return only predefined messages.
       const safeMessages = [
         'OpenWeather did not accept the API key.',
+        'OpenWeather request limit reached. Try again later.',
         'OpenWeather is temporarily unavailable.',
         'Set a valid latitude and longitude for the farm.',
         'OpenWeather could not find the configured farm location.',

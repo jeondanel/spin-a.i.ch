@@ -15,7 +15,7 @@ Sign in with the demo password `spin-demo` to access all views.
 
 ## Outdoor weather
 
-Set `OPENWEATHER_API_KEY` in `.env.local` and configure the farm location using `OPENWEATHER_CITY` (for example, `"Manila,PH"`). For a more precise location, set both `OPENWEATHER_LAT` and `OPENWEATHER_LON`. Coordinates take precedence over city lookup, and the city can serve as the display label. Restart Vite after changing the file.
+Set `OPENWEATHER_API_KEY` in `.env.local` and configure the farm location using `OPENWEATHER_CITY` (for example, `"Manila,PH"`). For a more precise location, set both `OPENWEATHER_LAT` and `OPENWEATHER_LON`. Coordinates take precedence over city lookup, and the city can serve as the display label. After saving the file, select **Retry weather** or reload the dashboard.
 
 The dashboard reads current conditions through `/api/weather`. The 24-hour peak precipitation chance is the highest probability among the available three-hour forecast periods. The historical Weather chart still uses demo readings. On Vercel, set the same variables in the project's server environment for the weather function.
 

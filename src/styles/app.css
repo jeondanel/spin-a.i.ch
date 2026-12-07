@@ -1,26 +1,26 @@
 .app {
   --bg: #f5f8ee;
   --surface: #fff;
-  --soft: #f1f6e6;
-  --border: #dce6d0;
+  --soft: #f0f7e5;
+  --border: #d9e6c9;
   --text: #0c1805;
   --muted: #4e603b;
-  --green: #245329;
-  --primary: #245329;
-  --primary-hover: #225808;
+  --green: #355e20;
+  --primary: #42701e;
+  --primary-hover: #365d17;
   --on-primary: #fff;
-  --green-bg: #e8f2d8;
+  --green-bg: #e5f2d0;
   --red: #a03935;
   --red-bg: #faeeeb;
   --red-border: #ebc4bf;
   --lime: #4c6112;
-  --lime-bg: #ebf7a9;
+  --lime-bg: #edf7b4;
   --leaf: #365914;
-  --leaf-bg: #dfedc9;
-  --teal: #245329;
-  --teal-bg: #d9f6e5;
-  --orange: #79550f;
-  --orange-bg: #faf1d4;
+  --leaf-bg: #e4f2cd;
+  --teal: #176b55;
+  --teal-bg: #d6f4e6;
+  --orange: #87520b;
+  --orange-bg: #fff0c9;
   --trend-forest: #245329;
   --trend-lime: #718408;
   --trend-ochre: #a47b12;
@@ -42,28 +42,28 @@
   --border: #2a352b;
   --text: #eef4e9;
   --muted: #a5b5a1;
-  --green: #bfda99;
+  --green: #c5e195;
   --primary: #557c20;
   --primary-hover: #4b721c;
   --on-primary: #f7faf1;
-  --green-bg: #28351e;
+  --green-bg: #2d401e;
   --red: #e1a59e;
   --red-bg: #3b2c2b;
   --red-border: #74504c;
-  --lime: #ccd5a1;
-  --lime-bg: #363d2c;
-  --leaf: #b8cda2;
-  --leaf-bg: #2e3c2e;
-  --teal: #a1cabd;
-  --teal-bg: #293e37;
-  --orange: #dbc29a;
-  --orange-bg: #3d342a;
-  --trend-forest: #8cb39a;
-  --trend-lime: #becb83;
-  --trend-ochre: #d3aa76;
+  --lime: #d6e689;
+  --lime-bg: #39442b;
+  --leaf: #b4d989;
+  --leaf-bg: #2d432b;
+  --teal: #91d9c1;
+  --teal-bg: #244139;
+  --orange: #f0cb83;
+  --orange-bg: #433625;
+  --trend-forest: #83bf96;
+  --trend-lime: #ccdd79;
+  --trend-ochre: #e7b669;
   --trend-olive: #aeb080;
-  --trend-mint: #79b8ab;
-  --trend-leaf: #a2bd8c;
+  --trend-mint: #78cdbd;
+  --trend-leaf: #add278;
   color-scheme: dark;
 }
 h1, h2, h3, strong { font-weight: 600; }
@@ -104,6 +104,7 @@ nav .selected { box-shadow: var(--shadow); }
 .page-heading p { margin-top: 5px; font-size: .96rem; }
 .section-heading { margin-bottom: 11px; }
 .section-meta { font-size: .8125rem; color: var(--muted); }
+.weather-status { display: flex; align-items: center; justify-content: flex-end; flex-wrap: wrap; gap: 4px 10px; font-size: .8125rem; }
 .card { background: var(--surface); border: 1px solid var(--border); border-radius: 15px; box-shadow: var(--shadow); }
 .batch-hero { min-height: 132px; display: flex; align-items: center; justify-content: space-between; gap: 20px; padding: 20px 23px; background: var(--soft); }
 .dark .batch-hero { background: var(--surface); }
