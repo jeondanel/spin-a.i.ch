@@ -13,7 +13,7 @@ export default function OutdoorWeather({ conditions, status, retry, retryWeather
 
   return (
     <section>
-      <div className="section-heading">
+      <div className="section-heading weather-heading">
         <h2>Outdoor Weather</h2>
         <div className="weather-status">
           {conditions && <span className="section-meta" aria-live="polite">{[conditions.location, status].filter(Boolean).join(' · ')}</span>}

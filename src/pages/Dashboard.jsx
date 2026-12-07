@@ -16,7 +16,7 @@ function BatchHero({ batch, onAction }) {
         {batch ? (
           <div>
             <p className="eyebrow">Current Batch</p>
-            <div className="inline">
+            <div className="inline batch-heading">
               <h2>{batchName(batch)}</h2>
               <Badge>Day {batchDay(batch)} · Seedling to Harvest</Badge>
             </div>
@@ -32,7 +32,7 @@ function BatchHero({ batch, onAction }) {
       {batch ? (
         <div className="hero-actions">
           {!batch.readings?.length && <Badge dot tone="neutral">Awaiting sensor data</Badge>}
-          <div className="inline">
+          <div className="inline batch-actions">
             <Button icon="check" variant="primary" onClick={() => onAction('harvest')}>Mark as harvested</Button>
             <Button icon="stop" variant="danger" onClick={() => onAction('stop')}>Stop monitoring</Button>
           </div>
@@ -54,12 +54,12 @@ function monitoringMetrics(batch, readings) {
 export default function Dashboard({ batch, tab, setTab, installed, installApp, onAction, onOpenPhoto, weather, readings, sample }) {
   return (
     <>
-      <div className="page-heading">
+      <div className="page-heading dashboard-heading">
         <div><h1>Dashboard</h1><p>Spinach hydroponic monitoring</p></div>
       </div>
       <BatchHero batch={batch} onAction={onAction} />
       <section>
-        <div className="section-heading">
+        <div className="section-heading monitoring-heading">
           <h2>{batch ? 'Chamber & Hydroponics' : 'Pre-Cooling Readiness'}</h2>
           {sample && <Badge tone="neutral">Sample readings</Badge>}
         </div>
