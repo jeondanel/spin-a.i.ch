@@ -1,5 +1,5 @@
 ﻿import Icon from '../../components/Icon'
-import { sensorHref } from './sensorRoute'
+import { followAppLink, sensorHref } from '../../app/routes'
 
 export default function Metric({ data, linkToHistory = false }) {
   const [icon, label, value, unit, hint, sensor, tone] = data
@@ -16,6 +16,6 @@ export default function Metric({ data, linkToHistory = false }) {
     </>
   )
   return clickable
-    ? <a className="card metric metric-link" href={sensorHref(sensor)} aria-label={'View ' + label.toLowerCase() + ' history'}>{content}</a>
+    ? <a className="card metric metric-link" href={sensorHref(sensor)} onClick={(event) => followAppLink(event)} aria-label={'View ' + label.toLowerCase() + ' history'}>{content}</a>
     : <article className="card metric">{content}</article>
 }

@@ -10,28 +10,20 @@ import Logs from '../pages/Logs'
 import PhotoDialog from '../features/photos/PhotoDialog'
 import Photos from '../pages/Photos'
 import SensorHistory from '../pages/SensorHistory'
-import { sensors } from '../features/dashboard/sensorData'
-import { clearSensorHistory, useSensorHistory } from '../features/dashboard/sensorRoute'
+import { batchName } from '../features/batches/batch'
+import { trendSeries } from '../features/dashboard/sensorData'
 import useInstallPrompt from '../hooks/useInstallPrompt'
 import useStored from '../hooks/useStored'
 import Header from './Header'
+import { matchRoute, navigateTo, recordHref, routes, useAppLocation } from './routes'
 import '../styles/app.css'
-
-const routes = [
-  ['Dashboard', 'grid'],
-  ['Photos', 'photo'],
-  ['Batches', 'folder'],
-  ['Logs', 'logs'],
-]
 
 export default function App() {
   const [dark, setDark] = useStored('spin-theme', false)
   const [session, setSession] = useStored('spin-signed-in', false)
   const { batch, records, events, message, startMonitoring, finishMonitoring, deleteRecord } = useFarm()
   const { installed, requestInstall } = useInstallPrompt()
-  const [page, setPage] = useState('Dashboard')
   const [photoVisit, setPhotoVisit] = useState(0)
-  const [record, setRecord] = useState(null)
   const [recordToDelete, setRecordToDelete] = useState(null)
   const [activePhoto, setActivePhoto] = useState(null)
   const [tab, setTab] = useState('All')
@@ -42,20 +34,33 @@ export default function App() {
   const [action, setAction] = useState('')
   const signedIn = session === true
   const alerts = events.filter((event) => event.type === 'Alert')
-  const sensorId = useSensorHistory()
-  const sensor = sensors.some((item) => item[5] === sensorId) ? sensorId : ''
+  const location = useAppLocation()
+  const [pathname, hash = ''] = location.split(/(?=#)/, 2)
+  const { page, path, sensor } = matchRoute(pathname, hash)
+  const record = page === 'Batches' ? records.find((item) => recordHref(item) === path) : undefined
+  const activePath = page === 'Batches' && !record ? '/batches' : path
+  const title = !signedIn
+    ? (session === 'locked' ? 'Screen locked' : 'Sign in')
+    : sensor ? trendSeries[sensor].label + ' history' : record ? batchName(record) : page
 
   useEffect(() => {
-    if (sensor && signedIn) window.scrollTo(0, 0)
-  }, [sensor, signedIn])
+    if (signedIn && (window.location.pathname !== activePath || window.location.href.includes('#'))) {
+      navigateTo(activePath, true)
+    }
+  }, [location, activePath, signedIn])
+
+  useEffect(() => {
+    document.title = title + ' | SPIN-A.I.CH'
+  }, [title])
+
+  useEffect(() => {
+    if (signedIn) window.scrollTo(0, 0)
+  }, [activePath, signedIn])
 
   function navigate(next) {
-    clearSensorHistory()
-    setPage(next)
-    setRecord(null)
     setPanel('')
-    if (next === 'Photos') setPhotoVisit((visit) => visit + 1)
-    window.scrollTo(0, 0)
+    if (next === '/photos') setPhotoVisit((visit) => visit + 1)
+    navigateTo(next)
   }
 
   function lock() {
@@ -92,10 +97,10 @@ export default function App() {
 
   return (
     <div className={dark ? 'app dark' : 'app'}>
-      <Header {...{ signedIn, routes, navigate, alerts, panel, setPanel, read, setRead, lock }} page={sensor ? 'Dashboard' : page} />
+      <Header {...{ signedIn, routes, navigate, alerts, panel, setPanel, read, setRead, lock, page }} />
       {!signedIn ? <SignIn locked={session === 'locked'} onLogin={openSession} /> : (
-        <main key={sensor || page} className="workspace view-enter">
-          {sensor ? <SensorHistory key={sensor} sensor={sensor} batch={batch} onBack={() => navigate('Dashboard')} /> : page === 'Dashboard' && (
+        <main key={activePath} className="workspace view-enter">
+          {sensor ? <SensorHistory sensor={sensor} batch={batch} onBack={() => navigate('/dashboard')} /> : page === 'Dashboard' && (
             <Dashboard
               {...{ batch, tab, setTab, installed }}
               installApp={() => requestInstall(() => setAction('install'))}
@@ -105,7 +110,7 @@ export default function App() {
           )}
           {!sensor && page === 'Photos' && <Photos key={photoVisit} {...{ batch, records }} onOpen={setActivePhoto} />}
           {!sensor && page === 'Batches' && (
-            <Batches {...{ records, record, setRecord }} onOpen={setActivePhoto} onDelete={requestRecordDeletion} />
+            <Batches {...{ records, record, navigate }} onOpen={setActivePhoto} onDelete={requestRecordDeletion} />
           )}
           {!sensor && page === 'Logs' && (
             <Logs {...{ events, filter, setFilter, query, setQuery }} />

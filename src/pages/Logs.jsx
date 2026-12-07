@@ -1,7 +1,14 @@
 ﻿import { Badge } from '../components/ui'
 import { dateTime } from '../lib/formatDate'
 
-const eventTypes = ['All events', 'Alert', 'Cooling', 'Misting', 'System', 'User action']
+const eventTones = {
+  Alert: 'red',
+  Cooling: 'teal',
+  Misting: 'lime',
+  System: 'blue',
+  'User action': 'violet',
+}
+const eventTypes = ['All events', ...Object.keys(eventTones)]
 
 export default function Logs({ events, filter, setFilter, query, setQuery }) {
   const search = query.trim().toLowerCase()
@@ -35,7 +42,7 @@ export default function Logs({ events, filter, setFilter, query, setQuery }) {
               {visibleEvents.map((event) => (
                 <tr key={event.id}>
                   <td>{dateTime(event.date)}</td>
-                  <td><Badge tone={event.type === 'Alert' ? 'red' : 'neutral'}>{event.type}</Badge></td>
+                  <td><Badge tone={eventTones[event.type] ?? 'neutral'} dot>{event.type}</Badge></td>
                   <td>{event.title}</td>
                   <td>{event.description}</td>
                 </tr>

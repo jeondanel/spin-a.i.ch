@@ -3,9 +3,10 @@ import { Badge, Button, Empty } from '../components/ui'
 import { dateLabel } from '../lib/formatDate'
 import { batchDay, batchName } from '../features/batches/batch'
 import Record from './Record'
+import { recordHref } from '../app/routes'
 
-export default function Batches({ records, record, setRecord, onOpen, onDelete }) {
-  if (record) return <Record key={record.id} batch={record} onBack={() => setRecord(null)} onOpen={onOpen} />
+export default function Batches({ records, record, navigate, onOpen, onDelete }) {
+  if (record) return <Record key={record.id} batch={record} onBack={() => navigate('/batches')} onOpen={onOpen} />
 
   return (
     <>
@@ -23,7 +24,7 @@ export default function Batches({ records, record, setRecord, onOpen, onDelete }
             <p>{item.notes || 'No notes recorded.'}</p>
           </div>
           <div className="inline">
-            <Button onClick={() => setRecord(item)}>View record <Icon name="arrow" size={16} /></Button>
+            <Button onClick={() => navigate(recordHref(item))}>View record <Icon name="arrow" size={16} /></Button>
             <Button icon="trash" variant="danger" onClick={() => onDelete(item)}>Delete</Button>
           </div>
         </article>

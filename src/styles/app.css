@@ -21,6 +21,10 @@
   --teal-bg: #d6f4e6;
   --orange: #87520b;
   --orange-bg: #fff0c9;
+  --blue: #275681;
+  --blue-bg: #e1effa;
+  --violet: #674194;
+  --violet-bg: #eee5fa;
   --trend-forest: #245329;
   --trend-lime: #718408;
   --trend-ochre: #a47b12;
@@ -58,6 +62,10 @@
   --teal-bg: #244139;
   --orange: #f0cb83;
   --orange-bg: #433625;
+  --blue: #a2c9ec;
+  --blue-bg: #293b50;
+  --violet: #d2b6ed;
+  --violet-bg: #3c304b;
   --trend-forest: #83bf96;
   --trend-lime: #ccdd79;
   --trend-ochre: #e7b669;
@@ -80,8 +88,8 @@ button { border: 0; background: transparent; }
 .brand-mark { display: grid; place-items: center; width: 39px; height: 39px; border-radius: 11px; background: var(--primary); color: var(--on-primary); }
 .brand-mark svg { width: 27px; height: 27px; }
 nav { display: flex; align-items: center; gap: 3px; border: 1px solid var(--border); border-radius: 999px; background: var(--bg); padding: 4px; }
-nav button, .pills button { display: inline-flex; align-items: center; gap: 7px; padding: 8px 13px; border-radius: 999px; white-space: nowrap; color: var(--muted); font-size: .875rem; font-weight: 600; }
-nav button:hover, .pills button:hover, nav .selected, .pills .selected { background: var(--green-bg); color: var(--green); }
+nav a, .pills button { text-decoration: none; display: inline-flex; align-items: center; gap: 7px; padding: 8px 13px; border-radius: 999px; white-space: nowrap; color: var(--muted); font-size: .875rem; font-weight: 600; }
+nav a:hover, .pills button:hover, nav .selected, .pills .selected { background: var(--green-bg); color: var(--green); }
 nav .selected { box-shadow: var(--shadow); }
 .top-actions { grid-column: 3; display: flex; justify-content: end; align-items: center; gap: 14px; }
 .clock { display: grid; justify-items: end; gap: 2px; white-space: nowrap; }
@@ -98,6 +106,10 @@ nav .selected { box-shadow: var(--shadow); }
 .alert { display: flex; gap: 10px; padding-block: 12px; border-top: 1px solid var(--border); }
 .alert p { font-size: .86rem; }
 .alert small { display: block; margin-top: 4px; }
+.notification-test { border-top: 1px solid var(--border); padding-top: 12px; }
+.notification-test p { font-size: .8125rem; margin-top: 6px; }
+.notification-test p:empty { margin-top: 0; }
+.notification-test button:disabled { cursor: wait; opacity: .7; }
 .workspace { display: grid; gap: 24px; padding-block: 30px 44px; }
 .page-heading, .section-heading, .inline, .hero-info, .batch-meta, .hero-actions, .chart-header, .chart-controls, .legend, .camera-bar, .analysis-title, .modal-header, .modal-actions { display: flex; align-items: center; gap: 10px; }
 .page-heading, .section-heading, .spread, .chart-header, .chart-controls, .modal-header { justify-content: space-between; }
@@ -130,6 +142,8 @@ nav .selected { box-shadow: var(--shadow); }
 .leaf { color: var(--leaf); background: var(--leaf-bg); }
 .teal { color: var(--teal); background: var(--teal-bg); }
 .orange { color: var(--orange); background: var(--orange-bg); }
+.blue { color: var(--blue); background: var(--blue-bg); }
+.violet { color: var(--violet); background: var(--violet-bg); }
 .badge i, .status-dot { display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
 .metric-grid, .readiness, .weather-grid, .gallery, .camera-grid { display: grid; gap: 13px; }
 .metric-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
@@ -251,9 +265,10 @@ dialog[open]::backdrop { animation: backdrop-in 180ms ease-out; }
   .top-inner, .workspace { width: calc(100% - 36px); }
   .top-inner { gap: 9px; }
   .top-actions { gap: 8px; }
-  nav button { padding-inline: 9px; }
+  nav a { padding-inline: 9px; }
 }
 @media (max-width: 740px) {
+  .notification-panel { position: fixed; top: 55px; right: 12px; width: min(335px, calc(100% - 24px)); max-height: calc(100dvh - 67px); overflow-y: auto; }
   .top-inner { grid-template-columns: 1fr 1fr; padding-block: 10px; }
   .top-actions { grid-column: 2; grid-row: 1; }
   nav { grid-column: 1 / -1; grid-row: 2; justify-self: start; max-width: 100%; overflow-x: auto; }
@@ -272,7 +287,7 @@ dialog[open]::backdrop { animation: backdrop-in 180ms ease-out; }
   .clock strong { font-size: .72rem; }
   .clock span { font-size: .625rem; }
   .top-actions .icon-button { width: 29px; height: 29px; }
-  nav button { font-size: .78rem; padding-inline: 6px; }
+  nav a { font-size: .78rem; padding-inline: 6px; }
   .hero-icon { display: none; }
   .batch-hero { padding: 13px; }
   .batch-hero .button { padding-inline: 7px; font-size: .78rem; }

@@ -15,6 +15,17 @@ self.addEventListener('activate', (event) => {
   event.waitUntil(caches.keys().then((keys) => Promise.all(keys.filter((key) => key.startsWith('spin-shell-') && key !== cacheName).map((key) => caches.delete(key)))).then(() => self.clients.claim()))
 })
 
+self.addEventListener('notificationclick', (event) => {
+  if (event.notification.tag !== 'spin-notification-test') return
+  event.notification.close()
+  event.waitUntil((async () => {
+    const windows = await self.clients.matchAll({ type: 'window', includeUncontrolled: true })
+    const app = windows.find((client) => client.url.startsWith(self.registration.scope))
+    if (app) return app.focus()
+    return self.clients.openWindow(self.registration.scope)
+  })())
+})
+
 self.addEventListener('fetch', (event) => {
   const { request } = event
   const url = new URL(request.url)

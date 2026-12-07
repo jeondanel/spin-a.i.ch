@@ -13,6 +13,10 @@ Run `npm run lint` and `npm run build` to check the project. Run `npm run previe
 
 Sign in with the demo password `spin-demo` to access all views.
 
+## Test phone notifications
+
+Open the deployed HTTPS app on the phone. On iPhone or iPad, add the app to the Home Screen and launch it from its icon. Open the bell menu, tap **Send test notification**, and allow notifications if prompted. The test uses the phone's notification center. Automatic alerts while the app is closed require a server-side Web Push integration.
+
 ## Outdoor weather
 
 Set `OPENWEATHER_API_KEY` in `.env.local` and configure the farm location using `OPENWEATHER_CITY` (for example, `"Manila,PH"`). For a more precise location, set both `OPENWEATHER_LAT` and `OPENWEATHER_LON`. Coordinates take precedence over city lookup, and the city can serve as the display label. After saving the file, select **Retry weather** or reload the dashboard.

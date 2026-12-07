@@ -9,9 +9,10 @@ import Trends from '../features/dashboard/Trends'
 
 export default function Record({ batch, onBack, onOpen }) {
   const [tab, setTab] = useState('Chamber')
-  const total = hours(batch)
+  const days = Math.floor(hours(batch) / 24)
+  const growingPeriod = days === 0 ? 'Less than 1 day' : days + (days === 1 ? ' day' : ' days')
   const summaries = [
-    ['calendar', 'Growing period', Math.floor(total / 24) + ' days', '', (total % 24).toFixed(1) + ' additional hours'],
+    ['calendar', 'Growing period', growingPeriod, '', ''],
     ['temperature', 'Avg chamber temp', batch.sample ? '22.1' : '—', '°C', ''],
     ['droplet', 'Avg chamber humidity', batch.sample ? '71' : '—', '%', ''],
     ['water', 'Avg water temp', batch.sample ? '18.5' : '—', '°C', ''],
@@ -23,7 +24,7 @@ export default function Record({ batch, onBack, onOpen }) {
     <>
       <button className="text-button back" onClick={onBack}><Icon name="back" size={16} /> Batches</button>
       <article className="card batch-record">
-        <p>Batch record · ID {batch.id}</p>
+        <p>Batch record</p>
         <div className="inline">
           <h1>{batchName(batch)}</h1>
           <Badge tone={batch.status === 'Stopped' ? 'red' : 'green'}>{batch.status}</Badge>

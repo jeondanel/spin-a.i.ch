@@ -1,0 +1,11 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "rewrites": [
+    { "source": "/dashboard", "destination": "/index.html" },
+    { "source": "/dashboard/sensors/:sensor", "destination": "/index.html" },
+    { "source": "/photos", "destination": "/index.html" },
+    { "source": "/batches", "destination": "/index.html" },
+    { "source": "/batches/:record", "destination": "/index.html" },
+    { "source": "/logs", "destination": "/index.html" }
+  ]
+}
