@@ -6,6 +6,7 @@ import { Photo } from '../photos/Gallery'
 export default function Camera({ batch, onOpen }) {
   const recent = batch.photos[0]
   const analyzed = batch.photos.find((photo) => photo.analysis)
+  const analysisPhoto = analyzed ?? recent
 
   return (
     <section>
@@ -24,22 +25,21 @@ export default function Camera({ batch, onOpen }) {
         </article>
         <article className="card crop-card analysis">
           <h3>Crop Growth Analysis</h3>
-          {analyzed ? (
+          {analysisPhoto ? (
             <>
-              <img className="analysis-photo" src={analyzed.image} alt="Spinach capture used for this crop assessment" />
-              <div className="analysis-title">
-                <span className="icon-tile green"><Icon name="spark" /></span>
-                <strong>{analyzed.stage || 'Crop assessment'}</strong>
-                {analyzed.health && <Badge>{analyzed.health}</Badge>}
-              </div>
-              <p>{analyzed.analysis}</p>
+              <img className="analysis-photo" src={analysisPhoto.image} alt="Spinach capture from the current batch" />
+              {analyzed ? (
+                <>
+                  <div className="analysis-title">
+                    <span className="icon-tile green"><Icon name="spark" /></span>
+                    <strong>{analyzed.stage || 'Crop assessment'}</strong>
+                    {analyzed.health && <Badge>{analyzed.health}</Badge>}
+                  </div>
+                  <p>{analyzed.analysis}</p>
+                </>
+              ) : <p>Latest batch photo · Awaiting analysis</p>}
             </>
-          ) : (
-            <figure className="analysis-example">
-              <img className="analysis-photo" src="/spinach-camera.jpg" alt="Example photo of spinach growing in hydroponic channels" />
-              <figcaption><Badge tone="neutral">Example photo</Badge> No crop analysis yet.</figcaption>
-            </figure>
-          )}
+          ) : <Empty icon="spark">No batch photo available for analysis yet.</Empty>}
         </article>
       </div>
     </section>

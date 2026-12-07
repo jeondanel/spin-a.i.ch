@@ -189,8 +189,6 @@ select, input, textarea { background: var(--surface); border: 1px solid var(--bo
 .photo-card img { width: 100%; aspect-ratio: 16 / 9; object-fit: cover; background: var(--green-bg); }
 .crop-card img { aspect-ratio: 2.7; }
 .analysis-photo { width: 100%; object-fit: cover; border-radius: 10px; margin-bottom: 10px; background: var(--soft); }
-.analysis-example { margin: 0; }
-.analysis-example figcaption { display: flex; align-items: center; flex-wrap: wrap; gap: 7px; color: var(--muted); font-size: .8125rem; }
 .photo-info { display: grid; padding: 11px; gap: 7px; }
 .photo-tags { display: flex; flex-wrap: wrap; gap: 5px; }
 .analysis-title { margin-bottom: 12px; }
