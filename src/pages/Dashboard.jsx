@@ -4,8 +4,9 @@ import { dateLabel } from '../lib/formatDate'
 import { batchDay, batchName } from '../features/batches/batch'
 import Camera from '../features/dashboard/Camera'
 import Metric from '../features/dashboard/Metric'
+import OutdoorWeather from '../features/dashboard/OutdoorWeather'
 import Trends from '../features/dashboard/Trends'
-import { preCoolingSensors, sensors, weather } from '../features/dashboard/sensorData'
+import { preCoolingSensors, sensors } from '../features/dashboard/sensorData'
 
 function BatchHero({ batch, onAction }) {
   return (
@@ -65,10 +66,7 @@ export default function Dashboard({ batch, tab, setTab, installed, installApp, o
           {monitoringMetrics(batch).map((data) => <Metric key={data[1]} data={data} linkToHistory />)}
         </div>
       </section>
-      <section>
-        <div className="section-heading"><h2>Outdoor Weather</h2><span className="section-meta">Sample conditions</span></div>
-        <div className="weather-grid">{weather.map((data) => <Metric key={data[1]} data={data} />)}</div>
-      </section>
+      <OutdoorWeather />
       {batch && (
         <>
           <Trends key={batch.id} tab={tab} setTab={setTab} sample={batch.sample} />
