@@ -1,16 +1,34 @@
-# React + Vite
+﻿# SPIN-A.I.CH
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+A React and Vite dashboard for monitoring hydroponic spinach from seedling to harvest.
 
-Currently, two official plugins are available:
+## Run locally
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+~~~sh
+npm install
+npm run dev
+~~~
 
-## React Compiler
+Run `npm run lint` and `npm run build` to check the project. Run `npm run preview` after building to serve the production output and try the PWA install flow. On Windows, use `npm.cmd` if PowerShell blocks the npm script.
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+Select **Sign in** from the demo preview. Use `farmer-demo` for Farmer or `staff-demo` for Staff / Admin.
 
-## Expanding the ESLint configuration
+## Repository layout
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
+| Path | Responsibility |
+| --- | --- |
+| `src/main.jsx` | React entry point |
+| `src/app/` | App shell, navigation, and view coordination |
+| `src/pages/` | Sign-in, dashboard, photos, batches, batch detail, and logs |
+| `src/features/` | Page-specific components and logic for monitoring, batches, and photos |
+| `src/data/` | Demo fixtures, batch lifecycle, and browser-local farm state |
+| `src/components/` | Shared UI, icons, and dialogs |
+| `src/hooks/` | Browser storage and PWA installation |
+| `src/pwa.js` | Production service worker registration |
+| `src/lib/` | Date formatting and the available Supabase client |
+| `src/styles/` | Global CSS, theme tokens, and responsive styles |
+| `public/` | PWA manifest, service worker, and directly served imagery |
+
+The demo uses browser storage for role selection, theme, batches, and logs. Production authentication and live device data require backend integration.
+
+The monitoring app follows the page layout and PWA startup conventions from [Pech-Eye](https://github.com/jeondanel/pech-eye-smart-nursery-and-irrigation/tree/98ad5712a255f727c37ae248ae4d64accd52805b/software/monitoring).
