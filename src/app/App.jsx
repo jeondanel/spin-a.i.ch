@@ -32,6 +32,7 @@ export default function App() {
   const [page, setPage] = useState('Dashboard')
   const [photoVisit, setPhotoVisit] = useState(0)
   const [record, setRecord] = useState(null)
+  const [recordToDelete, setRecordToDelete] = useState(null)
   const [activePhoto, setActivePhoto] = useState(null)
   const [tab, setTab] = useState('All')
   const [filter, setFilter] = useState('All events')
@@ -70,7 +71,7 @@ export default function App() {
   }
 
   function closeAction() {
-    if (action === 'delete') setRecord(null)
+    setRecordToDelete(null)
     setAction('')
   }
 
@@ -79,13 +80,13 @@ export default function App() {
       case 'start': startMonitoring(); break
       case 'harvest': finishMonitoring('Harvested', notes); break
       case 'stop': finishMonitoring('Stopped', notes); break
-      case 'delete': if (record) deleteRecord(record); break
+      case 'delete': if (recordToDelete) deleteRecord(recordToDelete); break
     }
     closeAction()
   }
 
   function requestRecordDeletion(item) {
-    setRecord(item)
+    setRecordToDelete(item)
     setAction('delete')
   }
 
@@ -121,7 +122,7 @@ export default function App() {
           <p>Use your browser’s Install app or Add to Home Screen option. In Safari on iOS, open Share and select Add to Home Screen.</p>
         </Dialog>
       ) : action && (
-        <BatchActionDialog key={action} action={action} record={record} onCancel={closeAction} onConfirm={confirmAction} />
+        <BatchActionDialog key={action} action={action} record={recordToDelete} onCancel={closeAction} onConfirm={confirmAction} />
       )}
     </div>
   )
