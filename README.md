@@ -29,6 +29,6 @@ Sign in with the demo password `spin-demo` to access all views.
 | `src/styles/` | Global CSS, theme tokens, and responsive styles |
 | `public/` | PWA manifest, service worker, and directly served imagery |
 
-The demo remembers sign-in in the browser until sign-out. It also stores the theme, batches, and logs locally. Production authentication, password recovery, and live device data require backend integration.
+The demo remembers sign-in in the browser until you choose **Account → Lock**. Enter the same password to unlock. It also stores the theme, batches, and logs locally. Production authentication, password recovery, and live device data require backend integration.
 
 The monitoring app follows the page layout and PWA startup conventions from [Pech-Eye](https://github.com/jeondanel/pech-eye-smart-nursery-and-irrigation/tree/98ad5712a255f727c37ae248ae4d64accd52805b/software/monitoring).

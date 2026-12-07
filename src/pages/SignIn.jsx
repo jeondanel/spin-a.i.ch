@@ -4,7 +4,7 @@ import { Button } from '../components/ui'
 
 const demoPassword = 'spin-demo'
 
-export default function SignIn({ onLogin }) {
+export default function SignIn({ locked, onLogin }) {
   const [password, setPassword] = useState('')
   const [visible, setVisible] = useState(false)
   const [showRecovery, setShowRecovery] = useState(false)
@@ -23,8 +23,8 @@ export default function SignIn({ onLogin }) {
     <main className="auth-wrap view-enter">
       <section className="card auth">
         <Brand />
-        <h1>Sign in</h1>
-        <p>Enter your password to open the dashboard.</p>
+        <h1>{locked ? 'Screen locked' : 'Sign in'}</h1>
+        <p>{locked ? 'Enter your password to unlock.' : 'Enter your password to open the dashboard.'}</p>
         <form onSubmit={submit}>
           <label htmlFor="password">Password</label>
           <div className="password-field">
@@ -60,7 +60,7 @@ export default function SignIn({ onLogin }) {
             Forgot password?
           </button>
           <p id="password-recovery" className="auth-hint" hidden={!showRecovery}>Password reset is coming soon.</p>
-          <Button variant="primary" type="submit">Open dashboard</Button>
+          <Button variant="primary" type="submit">{locked ? 'Unlock' : 'Open dashboard'}</Button>
         </form>
       </section>
     </main>

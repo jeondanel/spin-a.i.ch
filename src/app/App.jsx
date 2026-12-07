@@ -57,18 +57,16 @@ export default function App() {
     window.scrollTo(0, 0)
   }
 
-  function signOut() {
-    setSession(false)
+  function lock() {
+    setSession('locked')
+    setPanel('')
     closeAction()
     setActivePhoto(null)
-    setFilter('All events')
-    setQuery('')
-    navigate('Dashboard')
+    window.scrollTo(0, 0)
   }
 
   function openSession() {
     setSession(true)
-    setPage('Dashboard')
   }
 
   function closeAction() {
@@ -93,8 +91,8 @@ export default function App() {
 
   return (
     <div className={dark ? 'app dark' : 'app'}>
-      <Header {...{ signedIn, routes, navigate, alerts, panel, setPanel, read, setRead, signOut }} page={sensor ? 'Dashboard' : page} />
-      {!signedIn ? <SignIn onLogin={openSession} /> : (
+      <Header {...{ signedIn, routes, navigate, alerts, panel, setPanel, read, setRead, lock }} page={sensor ? 'Dashboard' : page} />
+      {!signedIn ? <SignIn locked={session === 'locked'} onLogin={openSession} /> : (
         <main key={sensor || page} className="workspace view-enter">
           {sensor ? <SensorHistory key={sensor} sensor={sensor} batch={batch} onBack={() => navigate('Dashboard')} /> : page === 'Dashboard' && (
             <Dashboard
