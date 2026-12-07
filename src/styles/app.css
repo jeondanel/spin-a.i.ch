@@ -184,12 +184,9 @@ select, input, textarea { background: var(--surface); border: 1px solid var(--bo
 .status-dot.offline { color: var(--red); }
 .crop-card { padding: 14px; }
 .crop-card h3 { margin-bottom: 10px; }
-.crop-assessment-heading { flex-wrap: wrap; }
-.crop-assessment-heading h3 { margin: 0; }
-.crop-assessment { display: grid; gap: 10px; margin: 0; }
-.crop-assessment > div { padding: 10px 12px; background: var(--soft); border-radius: 9px; }
-.crop-assessment dt { color: var(--muted); font-size: .8125rem; }
-.crop-assessment dd { margin: 3px 0 0; overflow-wrap: anywhere; }
+.analysis-title { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-bottom: 12px; }
+.analysis-title p { font-size: .8125rem; }
+.analysis-title .badge { margin-left: auto; }
 .photo-card { width: 100%; padding: 0; overflow: hidden; text-align: left; }
 .photo-card:hover, .folder-card:hover { border-color: var(--primary); }
 .photo-card img { width: 100%; aspect-ratio: 16 / 9; object-fit: cover; background: var(--green-bg); }

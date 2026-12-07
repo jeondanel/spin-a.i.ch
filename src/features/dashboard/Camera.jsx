@@ -2,6 +2,7 @@
 import { Badge, Empty } from '../../components/ui'
 import { sampleCurrentPhotos } from '../../data/photoPreview'
 import { dateTime } from '../../lib/formatDate'
+import { batchDay } from '../batches/batch'
 import { Photo } from '../photos/Gallery'
 
 const sampleAssessment = {
@@ -10,29 +11,30 @@ const sampleAssessment = {
   summary: 'The example spinach has evenly green leaves, new leaf growth, and no visible wilting.',
 }
 
-function assessmentFields(result) {
-  return [
-    ['Health', result?.health],
-    ['Growth stage', result?.stage],
-    ['Overall assessment', result?.summary],
-  ].filter(([, value]) => typeof value === 'string' && value.trim())
-}
+const growthStages = ['Seedling', 'Vegetative', 'Harvest']
 
-function CropAnalysis({ result }) {
-  const fields = assessmentFields(result)
-  const sample = fields.length === 0
+function CropAnalysis({ result, batch }) {
+  const sample = ![result?.health, result?.stage, result?.summary].some((value) => typeof value === 'string' && value.trim())
+  const { health, stage, summary } = sample ? sampleAssessment : result
+  const currentStage = growthStages.findIndex((label) => stage?.toLowerCase().includes(label.toLowerCase()))
 
   return (
     <article className="card crop-card analysis">
-      <div className="section-heading crop-assessment-heading">
-        <h3>Crop Growth Analysis</h3>
-        {sample && <Badge tone="neutral">Sample assessment</Badge>}
+      <h3>Crop Growth Analysis</h3>
+      <div className="analysis-title">
+        <span className="icon-tile green"><Icon name="spark" /></span>
+        <div>
+          <strong>{stage || 'Growth stage unavailable'}</strong>
+          <p>{sample ? 'Sample assessment' : 'Model assessment'}{batch && ` · Day ${batchDay(batch)}`}</p>
+        </div>
+        {health && <Badge>{health}</Badge>}
       </div>
-      <dl className="crop-assessment">
-        {(sample ? assessmentFields(sampleAssessment) : fields).map(([label, value]) => (
-          <div key={label}><dt>{label}</dt><dd>{value}</dd></div>
+      {summary && <p>{summary}</p>}
+      <div className="growth-steps" role="group" aria-label="Growth stages">
+        {growthStages.map((label, index) => (
+          <span key={label} className={index <= currentStage ? 'passed' : undefined} aria-current={index === currentStage ? 'step' : undefined}>{label}</span>
         ))}
-      </dl>
+      </div>
     </article>
   )
 }
@@ -64,7 +66,7 @@ export default function Camera({ batch, onOpen, showPreview }) {
           <h3>Recent Picture</h3>
           {picture ? <Photo photo={picture} onOpen={onOpen} /> : <Empty>No camera capture yet.</Empty>}
         </article>
-        <CropAnalysis result={result} />
+        <CropAnalysis result={result} batch={batch} />
       </div>
     </section>
   )
