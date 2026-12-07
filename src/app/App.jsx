@@ -26,7 +26,8 @@ const routes = [
 
 export default function App() {
   const [dark, setDark] = useStored('spin-theme', false)
-  const [session, setSession] = useState(null)
+  const [savedRole, setSession] = useStored('spin-signed-in-role', null)
+  const session = savedRole === 'Farmer' || savedRole === 'Staff / Admin' ? savedRole : null
   const { batch, records, events, message, startMonitoring, finishMonitoring, deleteRecord } = useFarm()
   const { installed, requestInstall } = useInstallPrompt()
   const [page, setPage] = useState('Dashboard')
@@ -98,7 +99,7 @@ export default function App() {
     <div className={dark ? 'app dark' : 'app'}>
       <Header {...{ auth, visibleRoutes, navigate, admin, alerts, panel, setPanel, read, setRead, session, signOut }} page={sensor ? 'Dashboard' : page} />
       {auth ? <SignIn onLogin={openSession} /> : (
-        <main className="workspace">
+        <main key={sensor || page} className="workspace view-enter">
           {sensor ? <SensorHistory key={sensor} sensor={sensor} batch={batch} onBack={() => navigate('Dashboard')} /> : page === 'Dashboard' && (
             <Dashboard
               {...{ batch, session, tab, setTab, installed }}

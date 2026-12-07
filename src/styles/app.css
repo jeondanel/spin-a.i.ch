@@ -134,7 +134,7 @@ nav .selected { box-shadow: var(--shadow); }
 .metric-top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 7px; }
 .icon-tile { display: inline-grid; place-items: center; flex: 0 0 auto; width: 36px; height: 36px; border-radius: 10px; }
 .trend-icon { display: grid; place-items: center; width: 30px; height: 30px; border: 1px solid var(--border); border-radius: 8px; color: var(--green); }
-.metric-link { color: inherit; text-decoration: none; }
+.metric-link { display: block; color: inherit; text-decoration: none; }
 .metric-link:hover { border-color: var(--primary); background: var(--soft); }
 .sensor-current { display: flex; align-items: center; gap: 12px; justify-self: start; min-width: 200px; }
 .metric h3 { font-size: .875rem; color: var(--muted); }
@@ -214,6 +214,14 @@ td:first-child { white-space: nowrap; }
 .password-toggle { position: absolute; right: 4px; top: 50%; transform: translateY(-50%); width: 34px; height: 32px; }
 .password-field input::-ms-reveal { display: none; }
 .forgot-password { justify-self: end; font-size: .8125rem; }
+.view-enter { animation: view-enter 160ms ease-out both; }
+@keyframes view-enter {
+  from { opacity: 0; transform: translateY(4px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .view-enter { animation: none; }
+}
 .error { color: var(--red); }
 dialog { width: min(560px, calc(100% - 30px)); max-height: calc(100% - 30px); padding: 0; border: 1px solid var(--border); border-radius: 15px; background: var(--surface); color: var(--text); box-shadow: 0 20px 70px #0004; }
 dialog::backdrop { background: #14201080; }

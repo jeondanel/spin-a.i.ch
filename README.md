@@ -29,6 +29,6 @@ Choose a role to sign in. Use `farmer-demo` for Farmer or `staff-demo` for Staff
 | `src/styles/` | Global CSS, theme tokens, and responsive styles |
 | `public/` | PWA manifest, service worker, and directly served imagery |
 
-The demo keeps the signed-in role in memory and stores the theme, batches, and logs in the browser. Production authentication, password recovery, and live device data require backend integration.
+The demo remembers the signed-in role in the browser until sign-out. It also stores the theme, batches, and logs locally. Production authentication, password recovery, and live device data require backend integration.
 
 The monitoring app follows the page layout and PWA startup conventions from [Pech-Eye](https://github.com/jeondanel/pech-eye-smart-nursery-and-irrigation/tree/98ad5712a255f727c37ae248ae4d64accd52805b/software/monitoring).

@@ -32,13 +32,13 @@ export default function SignIn({ onLogin }) {
   }
 
   return (
-    <main className="auth-wrap">
+    <main className="auth-wrap view-enter">
       <section className="card auth">
         <Brand />
         <h1>{role ? 'Enter your password' : 'Choose your role'}</h1>
         <p>{role ? 'Sign in to open your dashboard.' : 'Select how you use SPIN-A.I.CH.'}</p>
         {role ? (
-          <form onSubmit={submit}>
+          <form className="view-enter" onSubmit={submit}>
             <div className="auth-role">
               <Badge>{role.name}</Badge>
               <button className="text-button" type="button" onClick={() => chooseRole(null)}>Change role</button>
@@ -80,7 +80,7 @@ export default function SignIn({ onLogin }) {
             <Button variant="primary" type="submit">Open dashboard</Button>
           </form>
         ) : (
-          <div className="role-list">
+          <div className="role-list view-enter">
             {roles.map((option) => (
               <button key={option.name} onClick={() => chooseRole(option)}>
                 <span className="icon-tile green"><Icon name={option.icon} /></span>
