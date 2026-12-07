@@ -20,4 +20,4 @@ export const initialEvents = [
   { id: 'five', date: '2026-12-07T08:15:00', type: 'Alert', title: 'Chamber temperature above target', description: 'Chamber peaked at 26.1 °C.' },
 ]
 
-export const initialFarm = { batch: initialBatch, records: initialRecords, events: initialEvents, nextId: 2, pending: false }
+export const initialFarm = { batch: initialBatch, records: initialRecords, events: initialEvents, nextId: 2 }

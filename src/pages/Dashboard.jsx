@@ -1,4 +1,3 @@
-﻿import { useRef } from 'react'
 import Icon from '../components/Icon'
 import { Badge, Button } from '../components/ui'
 import { dateLabel } from '../lib/formatDate'
@@ -53,22 +52,12 @@ function monitoringMetrics(batch) {
   return sensors.map(([icon, label, , unit, , group, tone]) => [icon, label, '—', unit, 'Awaiting data', group, tone])
 }
 
-export default function Dashboard({ batch, pending, preview, session, signIn, tab, setTab, installed, installApp, onAction, onOpenPhoto, toggleRequest }) {
-  const chartRef = useRef(null)
-
-  function jumpToTrend(group) {
-    setTab(group)
-    chartRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' })
-  }
-
+export default function Dashboard({ batch, session, tab, setTab, installed, installApp, onAction, onOpenPhoto }) {
   return (
     <>
       <div className="page-heading">
         <div><h1>Dashboard</h1><p>Spinach hydroponic monitoring</p></div>
-        <div className="inline">
-          <Badge tone="neutral">{preview ? 'Demo preview' : session}</Badge>
-          {preview && <button className="text-button" onClick={signIn}>Sign in</button>}
-        </div>
+        <Badge tone="neutral">{session}</Badge>
       </div>
       <BatchHero batch={batch} onAction={onAction} />
       <section>
@@ -77,7 +66,7 @@ export default function Dashboard({ batch, pending, preview, session, signIn, ta
           {batch?.sample && <span className="section-meta">Sample sensor readings</span>}
         </div>
         <div className={batch ? 'metric-grid' : 'readiness'}>
-          {monitoringMetrics(batch).map((data) => <Metric key={data[1]} data={data} onTrend={batch ? jumpToTrend : undefined} />)}
+          {monitoringMetrics(batch).map((data) => <Metric key={data[1]} data={data} linkToHistory />)}
         </div>
       </section>
       <section>
@@ -86,8 +75,8 @@ export default function Dashboard({ batch, pending, preview, session, signIn, ta
       </section>
       {batch && (
         <>
-          <Trends key={batch.id} tab={tab} setTab={setTab} sample={batch.sample} chartRef={chartRef} />
-          <Camera batch={batch} pending={pending} onOpen={onOpenPhoto} toggleRequest={toggleRequest} />
+          <Trends key={batch.id} tab={tab} setTab={setTab} sample={batch.sample} />
+          <Camera batch={batch} onOpen={onOpenPhoto} />
         </>
       )}
       {!installed && (

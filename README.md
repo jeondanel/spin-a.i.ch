@@ -11,7 +11,7 @@ npm run dev
 
 Run `npm run lint` and `npm run build` to check the project. Run `npm run preview` after building to serve the production output and try the PWA install flow. On Windows, use `npm.cmd` if PowerShell blocks the npm script.
 
-Select **Sign in** from the demo preview. Use `farmer-demo` for Farmer or `staff-demo` for Staff / Admin.
+Choose a role to sign in. Use `farmer-demo` for Farmer or `staff-demo` for Staff / Admin.
 
 ## Repository layout
 
@@ -29,6 +29,6 @@ Select **Sign in** from the demo preview. Use `farmer-demo` for Farmer or `staff
 | `src/styles/` | Global CSS, theme tokens, and responsive styles |
 | `public/` | PWA manifest, service worker, and directly served imagery |
 
-The demo uses browser storage for role selection, theme, batches, and logs. Production authentication and live device data require backend integration.
+The demo keeps the signed-in role in memory and stores the theme, batches, and logs in the browser. Production authentication, password recovery, and live device data require backend integration.
 
 The monitoring app follows the page layout and PWA startup conventions from [Pech-Eye](https://github.com/jeondanel/pech-eye-smart-nursery-and-irrigation/tree/98ad5712a255f727c37ae248ae4d64accd52805b/software/monitoring).
