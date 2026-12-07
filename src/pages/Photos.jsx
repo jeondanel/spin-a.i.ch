@@ -5,10 +5,10 @@ import { dateLabel } from '../lib/formatDate'
 import { batchName } from '../features/batches/batch'
 import Gallery from '../features/photos/Gallery'
 
-const [currentTab, growingTab, completedTab] = ['Current Batch', 'Growing Batch', 'Completed / Harvested Batches']
+const [currentTab, stoppedTab, completedTab] = ['Current Batch', 'Stopped Batches', 'Completed / Harvested Batches']
 
-function FolderList({ batches, onOpen }) {
-  if (!batches.length) return <Empty icon="folder">No batch folders in this view.</Empty>
+function FolderList({ batches, onOpen, emptyMessage }) {
+  if (!batches.length) return <Empty icon="folder">{emptyMessage}</Empty>
 
   return (
     <div className="gallery">
@@ -30,6 +30,7 @@ function FolderList({ batches, onOpen }) {
 export default function Photos({ batch, records, onOpen }) {
   const [photoTab, setPhotoTab] = useState(currentTab)
   const [folder, setFolder] = useState(null)
+  const stopped = photoTab === stoppedTab
 
   function selectTab(tab) {
     setPhotoTab(tab)
@@ -39,7 +40,7 @@ export default function Photos({ batch, records, onOpen }) {
   return (
     <>
       <div className="page-heading"><div><h1>Photos</h1><p>Follow your spinach crop from seedling to harvest.</p></div></div>
-      <Pills items={[currentTab, growingTab, completedTab]} value={photoTab} onChange={selectTab} />
+      <Pills items={[currentTab, stoppedTab, completedTab]} value={photoTab} onChange={selectTab} />
       {photoTab === currentTab && (batch
         ? <Gallery photos={batch.photos} onOpen={onOpen} />
         : <Empty icon="leaf">No batch is being monitored.</Empty>)}
@@ -50,7 +51,11 @@ export default function Photos({ batch, records, onOpen }) {
           <Gallery photos={folder.photos} onOpen={onOpen} />
         </>
       ) : (
-        <FolderList batches={photoTab === growingTab ? (batch ? [batch] : []) : records} onOpen={setFolder} />
+        <FolderList
+          batches={records.filter(({ status }) => status === (stopped ? 'Stopped' : 'Harvested'))}
+          onOpen={setFolder}
+          emptyMessage={stopped ? 'No stopped batches yet.' : 'No harvested batches yet.'}
+        />
       ))}
     </>
   )
