@@ -26,8 +26,7 @@ const routes = [
 
 export default function App() {
   const [dark, setDark] = useStored('spin-theme', false)
-  const [savedRole, setSession] = useStored('spin-signed-in-role', null)
-  const session = savedRole === 'Farmer' || savedRole === 'Staff / Admin' ? savedRole : null
+  const [session, setSession] = useStored('spin-signed-in', false)
   const { batch, records, events, message, startMonitoring, finishMonitoring, deleteRecord } = useFarm()
   const { installed, requestInstall } = useInstallPrompt()
   const [page, setPage] = useState('Dashboard')
@@ -40,19 +39,16 @@ export default function App() {
   const [panel, setPanel] = useState('')
   const [read, setRead] = useStored('spin-read-alerts', false)
   const [action, setAction] = useState('')
-  const admin = session === 'Staff / Admin'
-  const auth = session === null
+  const signedIn = session === true
   const alerts = events.filter((event) => event.type === 'Alert')
-  const visibleRoutes = admin ? routes : routes.slice(0, 2)
   const sensorId = useSensorHistory()
   const sensor = sensors.some((item) => item[5] === sensorId) ? sensorId : ''
 
   useEffect(() => {
-    if (sensor && !auth) window.scrollTo(0, 0)
-  }, [sensor, auth])
+    if (sensor && signedIn) window.scrollTo(0, 0)
+  }, [sensor, signedIn])
 
   function navigate(next) {
-    if (!visibleRoutes.some(([name]) => name === next)) return
     clearSensorHistory()
     setPage(next)
     setRecord(null)
@@ -62,7 +58,7 @@ export default function App() {
   }
 
   function signOut() {
-    setSession(null)
+    setSession(false)
     closeAction()
     setActivePhoto(null)
     setFilter('All events')
@@ -70,8 +66,8 @@ export default function App() {
     navigate('Dashboard')
   }
 
-  function openSession(role) {
-    setSession(role)
+  function openSession() {
+    setSession(true)
     setPage('Dashboard')
   }
 
@@ -85,7 +81,7 @@ export default function App() {
       case 'start': startMonitoring(); break
       case 'harvest': finishMonitoring('Harvested', notes); break
       case 'stop': finishMonitoring('Stopped', notes); break
-      case 'delete': if (admin && record) deleteRecord(record); break
+      case 'delete': if (record) deleteRecord(record); break
     }
     closeAction()
   }
@@ -97,22 +93,22 @@ export default function App() {
 
   return (
     <div className={dark ? 'app dark' : 'app'}>
-      <Header {...{ auth, visibleRoutes, navigate, admin, alerts, panel, setPanel, read, setRead, session, signOut }} page={sensor ? 'Dashboard' : page} />
-      {auth ? <SignIn onLogin={openSession} /> : (
+      <Header {...{ signedIn, routes, navigate, alerts, panel, setPanel, read, setRead, signOut }} page={sensor ? 'Dashboard' : page} />
+      {!signedIn ? <SignIn onLogin={openSession} /> : (
         <main key={sensor || page} className="workspace view-enter">
           {sensor ? <SensorHistory key={sensor} sensor={sensor} batch={batch} onBack={() => navigate('Dashboard')} /> : page === 'Dashboard' && (
             <Dashboard
-              {...{ batch, session, tab, setTab, installed }}
+              {...{ batch, tab, setTab, installed }}
               installApp={() => requestInstall(() => setAction('install'))}
               onAction={setAction}
               onOpenPhoto={setActivePhoto}
             />
           )}
-          {!sensor && page === 'Photos' && <Photos key={photoVisit} {...{ admin, batch, records }} onOpen={setActivePhoto} />}
-          {!sensor && admin && page === 'Batches' && (
+          {!sensor && page === 'Photos' && <Photos key={photoVisit} {...{ batch, records }} onOpen={setActivePhoto} />}
+          {!sensor && page === 'Batches' && (
             <Batches {...{ records, record, setRecord }} onOpen={setActivePhoto} onDelete={requestRecordDeletion} />
           )}
-          {!sensor && admin && page === 'Logs' && (
+          {!sensor && page === 'Logs' && (
             <Logs {...{ events, filter, setFilter, query, setQuery }} />
           )}
         </main>
@@ -120,7 +116,7 @@ export default function App() {
       <button className="theme-toggle" onClick={() => setDark(!dark)} aria-label={dark ? 'Switch to light mode' : 'Switch to dark mode'} title={dark ? 'Light mode' : 'Dark mode'}>
         <Icon name={dark ? 'sun' : 'moon'} size={22} />
       </button>
-      {!auth && message && <div className="toast card" role="status"><Icon name="check" size={18} />{message}</div>}
+      {signedIn && message && <div className="toast card" role="status"><Icon name="check" size={18} />{message}</div>}
       {activePhoto && <PhotoDialog photo={activePhoto} onClose={() => setActivePhoto(null)} />}
       {action === 'install' ? (
         <Dialog title="Install SPIN-A.I.CH" onClose={closeAction}>

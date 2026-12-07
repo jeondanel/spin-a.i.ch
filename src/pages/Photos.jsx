@@ -27,10 +27,9 @@ function FolderList({ batches, onOpen }) {
   )
 }
 
-export default function Photos({ admin, batch, records, onOpen }) {
+export default function Photos({ batch, records, onOpen }) {
   const [photoTab, setPhotoTab] = useState(currentTab)
   const [folder, setFolder] = useState(null)
-  const activeTab = admin ? photoTab : currentTab
 
   function selectTab(tab) {
     setPhotoTab(tab)
@@ -40,18 +39,18 @@ export default function Photos({ admin, batch, records, onOpen }) {
   return (
     <>
       <div className="page-heading"><div><h1>Photos</h1><p>Follow your spinach crop from seedling to harvest.</p></div></div>
-      <Pills items={admin ? [currentTab, growingTab, completedTab] : [currentTab]} value={activeTab} onChange={selectTab} />
-      {activeTab === currentTab && (batch
+      <Pills items={[currentTab, growingTab, completedTab]} value={photoTab} onChange={selectTab} />
+      {photoTab === currentTab && (batch
         ? <Gallery photos={batch.photos} onOpen={onOpen} />
         : <Empty icon="leaf">No batch is being monitored.</Empty>)}
-      {activeTab !== currentTab && (folder ? (
+      {photoTab !== currentTab && (folder ? (
         <>
           <button className="text-button back" onClick={() => setFolder(null)}><Icon name="back" size={16} /> Back to folders</button>
           <h2>{batchName(folder)}</h2>
           <Gallery photos={folder.photos} onOpen={onOpen} />
         </>
       ) : (
-        <FolderList batches={activeTab === growingTab ? (batch ? [batch] : []) : records} onOpen={setFolder} />
+        <FolderList batches={photoTab === growingTab ? (batch ? [batch] : []) : records} onOpen={setFolder} />
       ))}
     </>
   )

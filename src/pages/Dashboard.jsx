@@ -52,12 +52,11 @@ function monitoringMetrics(batch) {
   return sensors.map(([icon, label, , unit, , group, tone]) => [icon, label, '—', unit, 'Awaiting data', group, tone])
 }
 
-export default function Dashboard({ batch, session, tab, setTab, installed, installApp, onAction, onOpenPhoto }) {
+export default function Dashboard({ batch, tab, setTab, installed, installApp, onAction, onOpenPhoto }) {
   return (
     <>
       <div className="page-heading">
         <div><h1>Dashboard</h1><p>Spinach hydroponic monitoring</p></div>
-        <Badge tone="neutral">{session}</Badge>
       </div>
       <BatchHero batch={batch} onAction={onAction} />
       <section>

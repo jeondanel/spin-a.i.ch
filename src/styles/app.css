@@ -97,8 +97,8 @@ nav .selected { box-shadow: var(--shadow); }
 .alert p { font-size: .86rem; }
 .alert small { display: block; margin-top: 4px; }
 .workspace { display: grid; gap: 24px; padding-block: 30px 44px; }
-.page-heading, .section-heading, .inline, .hero-info, .batch-meta, .hero-actions, .chart-header, .chart-controls, .legend, .camera-bar, .analysis-title, .modal-header, .modal-actions, .auth-role { display: flex; align-items: center; gap: 10px; }
-.page-heading, .section-heading, .spread, .chart-header, .chart-controls, .modal-header, .auth-role { justify-content: space-between; }
+.page-heading, .section-heading, .inline, .hero-info, .batch-meta, .hero-actions, .chart-header, .chart-controls, .legend, .camera-bar, .analysis-title, .modal-header, .modal-actions { display: flex; align-items: center; gap: 10px; }
+.page-heading, .section-heading, .spread, .chart-header, .chart-controls, .modal-header { justify-content: space-between; }
 .page-heading p { margin-top: 5px; font-size: .96rem; }
 .section-heading { margin-bottom: 11px; }
 .section-meta { font-size: .8125rem; color: var(--muted); }
@@ -202,13 +202,8 @@ td:first-child { white-space: nowrap; }
 .auth { padding: 29px; width: min(100%, 440px); text-align: center; }
 .auth h1 { margin-top: 17px; font-size: 1.9rem; }
 .auth > p { margin-top: 5px; }
-.role-list, .auth form { display: grid; gap: 11px; margin-block: 21px; text-align: left; }
-.role-list button { display: flex; align-items: center; gap: 10px; padding: 11px; border: 1px solid var(--border); border-radius: 10px; text-align: left; }
-.role-list button:hover { background: var(--soft); border-color: var(--primary); }
-.role-list button span:nth-child(2) { flex: 1; }
-.role-list small { display: block; }
+.auth form { display: grid; gap: 11px; margin-top: 21px; text-align: left; }
 .auth-hint { font-size: .8125rem; }
-.auth .role-list, .auth form { margin-bottom: 0; }
 .password-field { position: relative; }
 .password-field input { width: 100%; padding-right: 48px; }
 .password-toggle { position: absolute; right: 4px; top: 50%; transform: translateY(-50%); width: 34px; height: 32px; }
