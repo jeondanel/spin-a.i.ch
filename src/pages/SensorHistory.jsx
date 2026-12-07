@@ -2,11 +2,11 @@
 import { Badge } from '../components/ui'
 import { batchName } from '../features/batches/batch'
 import Trends from '../features/dashboard/Trends'
-import { sensors, trendSeries } from '../features/dashboard/sensorData'
+import { preCoolingSensors, sensors, trendSeries } from '../features/dashboard/sensorData'
 
 export default function SensorHistory({ sensor, batch, onBack }) {
   const metric = trendSeries[sensor]
-  const sample = batch ? batch.sample : sensor === 'water-temperature'
+  const sample = batch ? batch.sample : preCoolingSensors.some((item) => item[5] === sensor)
   const data = sensors.find((item) => item[5] === sensor)
   const [icon, , value, unit, , , tone] = data
 

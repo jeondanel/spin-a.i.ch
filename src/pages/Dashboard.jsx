@@ -5,7 +5,7 @@ import { batchDay, batchName } from '../features/batches/batch'
 import Camera from '../features/dashboard/Camera'
 import Metric from '../features/dashboard/Metric'
 import Trends from '../features/dashboard/Trends'
-import { sensors, weather } from '../features/dashboard/sensorData'
+import { preCoolingSensors, sensors, weather } from '../features/dashboard/sensorData'
 
 function BatchHero({ batch, onAction }) {
   return (
@@ -24,7 +24,7 @@ function BatchHero({ batch, onAction }) {
         ) : (
           <div>
             <h2>No batch is being monitored</h2>
-            <p>Pre-cool the chamber and verify water temperature before starting a new spinach batch from seedling to harvest.</p>
+            <p>Check chamber temperature, humidity, and water temperature before starting a new spinach batch.</p>
           </div>
         )}
       </div>
@@ -44,10 +44,7 @@ function BatchHero({ batch, onAction }) {
 }
 
 function monitoringMetrics(batch) {
-  if (!batch) {
-    const [icon, label, value, unit, , group, tone] = sensors[3]
-    return [[icon, label, value, unit, 'Ready for planting · Sample reading', group, tone]]
-  }
+  if (!batch) return preCoolingSensors
   if (batch.sample) return sensors
   return sensors.map(([icon, label, , unit, , group, tone]) => [icon, label, '—', unit, 'Awaiting data', group, tone])
 }
@@ -62,7 +59,7 @@ export default function Dashboard({ batch, tab, setTab, installed, installApp, o
       <section>
         <div className="section-heading">
           <h2>{batch ? 'Chamber & Hydroponics' : 'Pre-Cooling Readiness'}</h2>
-          {batch?.sample && <span className="section-meta">Sample sensor readings</span>}
+          {(!batch || batch.sample) && <span className="section-meta">Sample sensor readings</span>}
         </div>
         <div className={batch ? 'metric-grid' : 'readiness'}>
           {monitoringMetrics(batch).map((data) => <Metric key={data[1]} data={data} linkToHistory />)}

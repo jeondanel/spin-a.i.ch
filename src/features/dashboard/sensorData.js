@@ -42,6 +42,8 @@ export const sensors = [
   return [icon, label, String(values.at(-1)), unit, hint, id, tone]
 })
 
+export const preCoolingSensors = sensors.filter((item) => item[5] !== 'reservoir-level')
+
 export const weather = [
   ['sun', 'Temperature', '31.5', '°C', 'Partly cloudy', '', 'orange'],
   ['droplet', 'Humidity', '63', '%', 'Outdoor relative humidity', '', 'lime'],
